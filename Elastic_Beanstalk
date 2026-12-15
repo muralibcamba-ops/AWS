@@ -1,0 +1,36 @@
+# 18 AWS Elastic BeanStalk
+
+Original question numbers: Q14
+
+<!-- Original question number: 14 -->
+		14. What is AWS Elastic Beanstalk, and how does it differ from EC2 instances?
+		    What is AWS Elastic Beanstalk?
+			  AWS Elastic Beanstalk is a Platform as a Service (PaaS) offering that allows developers to deploy and manage applications without manually managing the underlying infrastructure.
+			  You upload your application code, and Elastic Beanstalk automatically provisions and manages resources such as EC2 instances, load balancers, Auto Scaling groups, and health monitoring.
+			  It supports applications built with platforms such as Java, Python, .NET, Node.js, PHP, Ruby, and Go.
+			  Elastic Beanstalk vs EC2
+				Feature	         AWS Elastic Beanstalk	                                               Amazon EC2
+				Service type	 Platform as a Service (PaaS)	                                        Infrastructure as a Service (IaaS)
+				Management	     AWS automates much of the deployment and infrastructure setup	        You manage the OS, software, and infrastructure configuration
+				Deployment	     Upload application code and deploy	                                    Install dependencies and deploy manually or through automation
+				Scaling	         Can configure Auto Scaling automatically	                            Configure Auto Scaling separately if needed
+				Load balancing	 Can provision and manage a load balancer	                            You configure a load balancer separately
+				OS access	     Limited compared with direct EC2 management	                        Full administrative access to the guest OS
+				Best suited for	 Developers who want simplified application deployment	                Teams needing infrastructure control and customization
+              How it works:
+			    Application code (Java, Python, Node.js, etc.)
+				     |
+				AWS Elastic Beanstalk ( Deployment, health monitoring, scaling configuration )
+				  |                           |
+				EC2 instances               Load balancer
+				  |                           |
+				Auto Scaling                CloudWatch
+			   Elastic Beanstalk manages much of the infrastructure setup, but the underlying resources are still AWS services such as EC2. You can access and customize many of those resources when required.
+			Scenario-based interview question:
+			   Question: Your company needs to deploy a Python web application quickly without spending much time configuring servers. Which service would you choose, and why?
+			   Answer: I would choose AWS Elastic Beanstalk because it simplifies application deployment and environment management. It can provision EC2 instances, configure 
+			           load balancing and Auto Scaling, and monitor application health. This allows developers to focus on application development rather than routine infrastructure setup.
+					   If the application requires extensive OS-level customization, specialized agents, or complete control over server configuration, I would choose EC2 and manage the deployment using tools such as Ansible or Terraform.
+			   Remember for interviews:
+			      - Elastic Beanstalk: Focus on deploying and running applications.
+				  - EC2: Focus on provisioning and managing virtual servers.
