@@ -1,0 +1,29 @@
+# 10 Elastic Load Balancing and Content Delivery
+
+Original question numbers: Q29, Q34, Q49
+
+<!-- Original question number: 29 -->
+		29. Your organization needs to distribute content to users worldwide with low latency. What AWS service can help you achieve this?
+		    Amazon CloudFront is an AWS Content Delivery Network (CDN) that caches and delivers content through edge locations worldwide, reducing latency for end users.
+			Key points to remember:
+				- CDN Service: Amazon CloudFront.
+				- Edge locations: Geographically distributed locations that cache content closer to users.
+				- Reducing latency: Delivers cached content faster without repeatedly fetching it from the origin.
+				- Origin: Can be Amazon S3, an EC2-hosted application, or another supported HTTP server.
+			Real-time example: If your website is hosted in the US and a user accesses it from India, CloudFront can serve cached images, CSS, and JavaScript from a nearby edge location.
+			Interview one-liner: “I use Amazon CloudFront to accelerate global content delivery, reduce latency, and reduce the load on origin servers.
+
+<!-- Original question number: 34 -->
+		34. Your organization needs to distribute content to users worldwide with low latency. What AWS service can help you achieve this?
+		    "In this scenario, I would recommend Amazon CloudFront, which is AWS's global Content Delivery Network. CloudFront caches content at edge locations distributed worldwide, reducing the distance between users and the content they request.
+			For example, if our application is hosted in the AWS US East (N. Virginia) Region and users access it from India, CloudFront can serve cached content from a nearby edge location instead of fetching it from the US every time.
+			This significantly reduces latency, improves application performance, and reduces the load on origin servers.
+			Additionally, CloudFront integrates with Amazon S3, Application Load Balancers, AWS WAF, and AWS Shield to provide secure and scalable content delivery."
+
+<!-- Original question number: 49 -->
+        49. You want to deploy a highly available web application across multiple AWS regions. What AWS service can help you with this?
+		    "To improve the availability and performance of a web application deployed across multiple AWS Regions, I would use AWS Global Accelerator.
+			AWS Global Accelerator provides static anycast IP addresses and uses the AWS global network to route user traffic to healthy application endpoints.
+			For example, if our application is deployed in Mumbai and Singapore, Global Accelerator can direct users to an optimal healthy endpoint.
+			If the Mumbai application becomes unhealthy, Global Accelerator automatically redirects new traffic to a healthy endpoint in Singapore.
+			This improves application availability, reduces network latency in many scenarios, and supports disaster recovery."
