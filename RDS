@@ -1,0 +1,70 @@
+# 05 Amazon RDS and Database
+
+Original question numbers: Q19, Q32, Q37, Q43, Q61
+
+<!-- Original question number: 19 -->
+		19. How can you back up your Amazon RDS database to ensure data durability and recoverability?
+		    I would use Amazon RDS Automated Backups and Manual DB Snapshots to ensure data durability and recoverability.
+			1. Automated backups
+			- Enable automated backups and configure the backup retention period (typically 1–35 days).
+			- RDS automatically backs up the database and transaction logs, enabling point-in-time recovery (PITR).
+			- Restore the database to a specific point within the retention window.
+			2. Manual DB snapshots
+			- Create manual snapshots before major changes, deployments, or database upgrades.
+			- Retain snapshots for long-term recovery; they remain until manually deleted.
+			- Copy snapshots to another AWS Region for disaster recovery.
+			3. Cross-Region disaster recovery
+			- Copy snapshots to another Region or configure supported cross-Region backup capabilities.
+			- Restore the database in the secondary Region if the primary Region experiences a failure.
+			Real-time scenario: If I manage a production RDS database, I would enable automated backups with a 7–35-day retention period, take manual snapshots before major changes, and copy critical backups to another Region. I would also test database restoration periodically to validate our recovery process.
+			Remember for interviews:
+			- Automated backups: Point-in-time recovery.
+			- Manual snapshots: Long-term retention and recovery checkpoints.
+			- Cross-Region copies: Disaster recovery.
+			- Restore testing: Verifies that backups are usable.
+			Important: Multi-AZ improves database availability, but it is not a substitute for backups. For stronger protection, use AWS Backup to centrally manage backup policies across supported AWS resources.
+
+<!-- Original question number: 32 -->
+		32. How can you ensure that your Amazon RDS database remains available even in the event of a failure in the primary availability zone?
+		    Amazon RDS Multi-AZ deployment improves database availability by maintaining a standby database in a different Availability Zone (AZ). If the primary database experiences a failure or its AZ becomes unavailable, RDS automatically initiates a failover to the standby.
+			How it works
+			Primary AZ ( Primary RDS database handles read/write traffic )     Standby AZ ( Standby database maintained by RDS )
+			                              |                                              |
+			                             Synchronous replication for supported Multi-AZ DB instance deployments
+										                  |
+									    Automatic failover ( RDS promotes the standby and redirects database connections through the same database endpoint. )
+			Real-time scenario
+			Suppose my production application uses Amazon RDS MySQL in us-east-1a.
+				1. I enable Multi-AZ and configure a standby in another AZ, such as us-east-1b.
+				2. RDS replicates database changes to the standby.
+				3. If the primary AZ fails, RDS automatically performs a failover.
+				4. The standby becomes the new primary.
+				5. The application reconnects using the same RDS endpoint, minimizing downtime.
+			Important interview points
+				- High availability: Protects against primary database or AZ failures.
+				- Automatic failover: RDS manages the failover process.
+				- Same endpoint: The application generally does not need a new database endpoint.
+				- Not a read-scaling solution: In a traditional Multi-AZ DB instance deployment, the standby is not used to serve application reads.
+				- Recovery time: Failover causes a brief interruption; it does not guarantee zero downtime.
+			One-line interview answer: 
+			         I would enable Amazon RDS Multi-AZ deployment to maintain a standby database in a separate Availability Zone, allowing automatic failover if the primary AZ becomes unavailable.
+			Remember: Multi-AZ is primarily for high availability; read replicas are primarily used for read scaling, and backups support data recovery.
+
+<!-- Original question number: 37 -->
+		37. How can you ensure that your Amazon RDS database remains available even in the event of a failure in the primary availability zone?
+		    I would implement Amazon RDS Multi-AZ deployment to ensure high availability and automatic failover if the primary Availability Zone (AZ) experiences a failure.
+			With Multi-AZ deployment, AWS maintains a standby database instance in a different Availability Zone within the same AWS Region.
+			If the primary database becomes unavailable, Amazon RDS automatically fails over to the standby instance, minimizing downtime.
+
+<!-- Original question number: 43 -->
+		43. Your application uses Amazon RDS as its database backend. How can you improve read performance for database queries?
+		    "To improve read performance in Amazon RDS, I would implement RDS Read Replicas.
+			Read Replicas allow us to create read-only copies of the primary database using asynchronous replication.
+			The primary database handles write operations, while Read Replicas handle read queries.
+			For example, in an e-commerce application, operations such as placing orders and updating inventory would use the primary database, while product searches and reporting queries could use Read Replicas.
+			This reduces the read workload on the primary database and improves application scalability.
+			Additionally, I would monitor replica lag using Amazon CloudWatch and optimize frequently executed queries using indexes and Amazon RDS Performance Insights or Database Insights."
+
+<!-- Original question number: 61 -->
+		61. Your application relies on a relational database with complex queries. What AWS service can help you optimize database performance?
+		     "I would use Amazon CloudWatch Database Insights to monitor and optimize relational database performance. It helps identify expensive SQL queries, database load, and performance bottlenecks. I would analyze slow queries, optimize indexes, and review execution plans to improve query efficiency. For read-heavy applications, I would implement RDS Read Replicas, and for frequently accessed data, I would consider Amazon ElastiCache. This helps improve database performance, scalability, and application response times."
