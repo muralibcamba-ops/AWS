@@ -1,0 +1,17 @@
+# 17 Infrastructure as Code and CICD
+
+Original question numbers: Q45, Q64
+
+<!-- Original question number: 45 -->
+		45. Your team is adopting Infrastructure as Code (IAC) practices. What AWS service can help you automate infrastructure provisioning and management?
+		    "To implement Infrastructure as Code in AWS, I would use AWS CloudFormation.
+			CloudFormation allows us to define and provision AWS infrastructure using YAML or JSON templates.
+			For example, instead of manually creating EC2 instances, VPCs, security groups, and RDS databases, I can define all these resources in a CloudFormation template.
+			CloudFormation automatically provisions the resources in the correct dependency order.
+			We can store these templates in Git repositories and integrate them with CI/CD pipelines to automate infrastructure deployments.
+			Additionally, CloudFormation supports change sets, drift detection, and rollback capabilities, which help us manage infrastructure changes safely.
+			This approach improves consistency, reduces manual errors, and makes infrastructure deployments repeatable across development, testing, and production environments."
+
+<!-- Original question number: 64 -->
+		64. Your organization requires tight integration between development, testing, and deployment processes. What AWS service can help you achieve Continuous Integration/Continuous Deployment (CI/CD)?
+		    "I would use AWS CodePipeline to implement CI/CD automation. CodePipeline integrates source code repositories, build tools, testing frameworks, and deployment services into a single automated workflow. For example, when developers commit code, CodePipeline can trigger CodeBuild to compile and test the application, followed by CodeDeploy to release it to EC2 instances. I would also configure manual approvals for production releases and monitor pipeline execution. This improves deployment speed, consistency, and reliability while reducing manual intervention.""
