@@ -1,0 +1,22 @@
+# 14 Migration Backup and Disaster Recovery
+
+Original question numbers: Q48, Q62
+
+<!-- Original question number: 48 -->
+		48. Your company is migrating a legacy application to AWS. What AWS service can help you automate and coordinate the steps in this migration?
+		    "To manage and track our organization's migration from on-premises infrastructure to AWS, I would use AWS Migration Hub.
+			AWS Migration Hub provides a centralized location to monitor migration progress across multiple applications and servers.
+			It integrates with AWS migration services, such as AWS Application Migration Service (MGN) and AWS Database Migration Service (DMS), to provide visibility into migration activities.
+			This helps our cloud migration team monitor progress, identify issues, and coordinate migration activities more effectively."
+			
+		    "To automate and coordinate different steps involved in migrating a legacy application to AWS, I would use AWS Step Functions.
+			AWS Step Functions is a serverless workflow orchestration service that allows us to define migration activities as a series of automated steps.
+			For example, during an application migration, we may need to validate prerequisites, provision infrastructure, migrate data, perform application testing, and update configurations.
+			Using Step Functions, I can coordinate these activities through a state machine and integrate services such as Lambda, Systems Manager, and AWS DMS (Database Migration Service)
+			It also supports error handling, retries, conditional execution, and workflow monitoring.
+			This helps reduce manual intervention, improves consistency, and provides visibility into the migration process."
+			Additionally, Use AWS Application Migration Service (MGN) to replicate and migrate supported application servers.
+
+<!-- Original question number: 62 -->
+		62. You need to implement a disaster recovery solution for your on-premises data center. What AWS service can help with this?
+		    "I would use AWS Backup and AWS Storage Gateway to protect on-premises data and support disaster recovery. AWS Storage Gateway integrates on-premises storage with AWS, while AWS Backup provides centralized backup scheduling, retention management, and recovery for supported resources. I would configure automated backups, appropriate retention policies, encryption, and regular recovery testing. For critical servers requiring continuous replication and faster recovery, I would use AWS Elastic Disaster Recovery."
