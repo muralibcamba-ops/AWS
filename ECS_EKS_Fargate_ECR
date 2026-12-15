@@ -1,0 +1,29 @@
+# 12 Containers ECS EKS Fargate ECR
+
+Original question numbers: Q41, Q42, Q53
+
+<!-- Original question number: 41 -->
+		41. Explain the difference between AWS Lambda and AWS Fargate for running containers.
+		    "AWS Lambda and AWS Fargate are both serverless compute services, but they serve different purposes.
+			AWS Lambda is primarily designed for event-driven workloads. It executes functions in response to events such as S3 uploads, API Gateway requests, or EventBridge events. Lambda supports container images and has a maximum execution duration of 15 minutes per invocation.
+			AWS Fargate, on the other hand, is a serverless compute engine for containers that works with Amazon ECS and Amazon EKS. It allows us to run containerized applications without managing EC2 instances.
+			Unlike Lambda, Fargate supports long-running applications such as web services, microservices, and background processing workloads.
+			For example, if I need to process an image whenever it is uploaded to S3, I would choose Lambda. However, if I need to run a containerized application continuously, I would choose Amazon ECS with Fargate.
+			The choice depends on workload duration, architecture, scaling requirements, and cost."
+
+<!-- Original question number: 42 -->
+		42. You need to distribute a private Docker container image securely within your organization. What AWS service can help with this?
+		    "To securely distribute private Docker container images within my organization, I would use Amazon Elastic Container Registry (ECR).
+			Amazon ECR is a fully managed AWS container registry that allows us to store, manage, and distribute container images securely.
+			I would create a private ECR repository and configure IAM policies to restrict image push and pull permissions to authorized developers, CI/CD pipelines, and applications.
+			Additionally, I would enable image scanning to identify vulnerabilities and configure encryption using AWS KMS where customer-managed keys are required.
+			Amazon ECR integrates with ECS, EKS, and Lambda, making it suitable for securely deploying containerized applications."
+
+<!-- Original question number: 53 -->
+		53. You want to automate the deployment and scaling of containerized applications. What AWS service can you use?
+		    "To automate the deployment and scaling of containerized applications, I would use Amazon Elastic Kubernetes Service (EKS).
+			Amazon EKS is a managed Kubernetes service that allows organizations to deploy, manage, and scale containerized applications without managing the Kubernetes control plane.
+			For example, if our organization runs multiple microservices using Docker containers, I would deploy them on Amazon EKS.
+			I would use Kubernetes Deployments to manage application replicas, Horizontal Pod Autoscaler (HPA) to automatically scale pods, and Karpenter or EKS Auto Mode to manage compute capacity.
+			Additionally, I would integrate EKS with Amazon ECR for container image storage, Application Load Balancers for traffic distribution, and CloudWatch for monitoring.
+			This provides high availability, scalability, and automated container orchestration."
