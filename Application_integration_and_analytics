@@ -1,0 +1,7 @@
+<!-- Original question number: 51 -->
+		51. Your application needs to process real-time streaming data from various sources. What AWS service can help you with stream processing?
+		    "I would use Amazon Kinesis to process real-time streaming data from multiple sources. Kinesis Data Streams can continuously collect events from applications, IoT devices, and transaction systems. I would integrate it with AWS Lambda for event processing or Amazon Managed Service for Apache Flink for complex real-time analytics. The processed data can then be stored in S3, DynamoDB, or OpenSearch. This provides a scalable architecture for near-real-time data ingestion and processing."
+
+<!-- Original question number: 52 -->
+		52. Your organization needs to analyze large datasets and run complex queries. What AWS service can you use for big data processing?
+		    "I would use Amazon EMR, which stands for Elastic MapReduce. It is a managed big data platform that allows us to process and analyze massive datasets using frameworks such as Apache Hadoop and Apache Spark. For example, if our organization generates terabytes of application logs daily, we can store the logs in Amazon S3 and use EMR with Spark to process them in parallel. This provides scalable and efficient big data processing while reducing infrastructure management overhead."
