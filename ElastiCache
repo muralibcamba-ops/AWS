@@ -1,0 +1,21 @@
+# 19 Amazon ElastiCache
+
+Original question numbers: Q18
+
+<!-- Original question number: 18 -->
+		18. You have an application that requires low-latency access to data. Which AWS service should you consider for caching frequently accessed data?
+		    Amazon ElastiCache is an AWS service that provides in-memory caching to enable low-latency access to frequently accessed data.
+			How it works:
+			- Redis OSS / Valkey: Provides fast in-memory caching and supports advanced data structures.
+			- Memcached: Provides a simple, distributed in-memory caching solution.
+			- Reduced database load: Stores frequently requested data in cache instead of querying the database repeatedly.
+			- Improved performance: Reduces response times for applications with frequent data access.
+			Real-time scenario: Suppose an e-commerce application hosted on EC2 frequently retrieves product details from Amazon RDS. I would use Amazon ElastiCache to cache frequently accessed product data, reducing database queries and improving application response times.
+			Remember for interviews:
+			- Service: Amazon ElastiCache
+			- Purpose: In-memory caching for low-latency data access.
+			- Common use cases: Product catalogs, user sessions, frequently accessed database query results, and leaderboards.
+			Related AWS services:
+			- Amazon ElastiCache: In-memory caching.
+			- Amazon CloudFront: Caches web content closer to users at edge locations.
+			- Amazon DynamoDB Accelerator (DAX): In-memory caching specifically for DynamoDB.
