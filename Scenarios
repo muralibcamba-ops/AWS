@@ -1,0 +1,148 @@
+# 01 AWS Architecture and Well Architected
+<!-- Original question number: 1 -->
+    1. You have a web application that needs to handle fluctuating traffic. How would you design the architecture to handle peak traffic situations in AWS?
+	    I would design a highly available, scalable, and cost-efficient architecture using an Application Load Balancer (ALB), EC2 Auto Scaling, and a Multi-AZ deployment. This allows the application to automatically add servers during traffic spikes and remove them when traffic decreases.
+		1. Proposed AWS architecture
+			     Users / Customers ( Normal traffic and peak traffic )
+                                    |
+			   Amazon CloudFront + AWS WAF ( Cache content, reduce origin load, filter malicious traffic )
+                                    |
+			  Application Load Balancer ( Distributes HTTP/HTTPS requests across healthy targets )
+                            |                                         |
+			Availability Zone A ( EC2 instances in an ASG)   Availability Zone B ( EC2 instances in an ASG)
+
+<!-- Original question number: 2 -->
+		2. How would you handle a sudden traffic spike?
+			1. Detect increased traffic: Amazon CloudWatch monitors CPU utilization, request count, latency, and error rates.
+			2. Scale automatically: EC2 Auto Scaling launches additional instances when scaling policies are triggered. For example, use target tracking to maintain average 
+			                        CPU utilization around 50–60%, based on workload testing.
+
+<!-- Original question number: 3 -->
+			3. Distribute traffic: The ALB routes incoming requests to healthy EC2 instances across multiple Availability Zones.
+
+<!-- Original question number: 4 -->
+			4. Reduce backend load: CloudFront caches static content, while ElastiCache stores frequently accessed data to reduce repeated database queries.
+
+<!-- Original question number: 5 -->
+			5. Protect the database: Use RDS read replicas for read-heavy workloads, optimize queries, and use Amazon SQS to buffer background tasks when appropriate.
+
+<!-- Original question number: 6 -->
+			6. Scale down after the peak: Auto Scaling terminates unnecessary instances when demand falls, reducing costs while respecting configured minimum capacity.
+		3. Important AWS services and their roles
+			AWS service	Purpose
+			CloudFront	-> Caches content closer to users and reduces origin traffic
+			AWS WAF	    -> Filters malicious or unwanted web requests
+			Application Load Balancer ->	Distributes requests across healthy targets
+			EC2 Auto Scaling ->	Adds or removes EC2 instances automatically
+			CloudWatch	-> Monitors metrics, alarms, and scaling signals
+			ElastiCache	-> Reduces database load through caching
+			Amazon RDS	-> Managed relational database; Multi-AZ supports availability
+			Amazon SQS	-> Buffers asynchronous jobs during traffic spikes   
+		4. Follow-up interview questions
+			Q1. What if traffic increases suddenly before Auto Scaling launches instances?
+			     Maintain sufficient baseline capacity, configure appropriate scaling policies, use a warm pool or faster instance launch mechanisms where suitable, and use scheduled or predictive scaling for known peaks. Scaling is not instantaneous.
+			Q2. What if the database becomes the bottleneck?
+			    Identify slow queries, optimize indexes and connection usage, introduce caching, and use read replicas when the workload is read-heavy. Database connection pooling and appropriate RDS sizing are also important.
+			Q3. How do you reduce costs when traffic decreases?
+			    Configure Auto Scaling scale-in policies, set suitable minimum and maximum capacity, and use Savings Plans or Reserved Instances for predictable baseline usage. Keep burst capacity flexible.
+			Q4. How do you ensure high availability?
+			    Deploy application instances across at least two Availability Zones, configure ALB health checks, and use an appropriate Multi-AZ database design. Test failure scenarios and recovery procedures.
+			5. A strong 30-second interview answer
+			    “I would deploy the web application across multiple Availability Zones behind an Application Load Balancer and use an EC2 Auto Scaling Group to handle fluctuating traffic. I would configure CloudWatch monitoring and target-tracking scaling policies to add instances during peak traffic and scale them down when demand decreases. I would use CloudFront for caching, ElastiCache to reduce database load, and RDS Multi-AZ for database availability. For cost optimization, I would right-size the resources and maintain sufficient baseline capacity while allowing the application tier to scale dynamically.”
+			  Interview tip: Be ready to explain the difference between high availability, horizontal scaling, vertical scaling, and load balancing—they are closely related but solve different problems.
+		5. What would you consider when designing an Amazon Cloud solution?
+		     When designing an AWS cloud solution, I would consider security, scalability, high availability, performance, cost optimization, disaster recovery, and operational monitoring. My goal would be to build a solution that meets business requirements while remaining secure, reliable, and cost-effective.
+			1. Key considerations when designing an AWS solution
+			    1. Security
+			      - Configure IAM roles and least-privilege permissions.
+				  - Use Security Groups, NACLs, and private subnets appropriately.
+				  - Encrypt data at rest and in transit using AWS KMS and TLS.
+				  - Store credentials in AWS Secrets Manager or Systems Manager Parameter Store.
+			    2. High availability and fault tolerance
+				  - Deploy application resources across multiple Availability Zones.
+				  - Use an Application Load Balancer and Auto Scaling.
+				  - Select appropriate database availability and backup options.
+				  - Avoid single points of failure.
+				3. Scalability and performance
+				  - Use horizontal scaling with EC2 Auto Scaling.
+				  - Use CloudFront for content delivery and caching.
+				  - Optimize database queries and use caching where appropriate.
+				  - Choose suitable instance types and storage performance.
+				4. Cost optimization
+				  - Right-size EC2, EBS, and RDS resources.
+				  - Use Auto Scaling to reduce unused compute capacity.
+				  - Choose appropriate S3 storage classes and lifecycle policies.
+				  - Monitor spending using AWS Cost Explorer, AWS Budgets, and Trusted Advisor.
+				5. Monitoring and operations
+				  - Use CloudWatch metrics, alarms, and logs.
+				  - Use CloudTrail for API activity and auditing.
+				  - Automate provisioning with Terraform or CloudFormation.
+				  - Establish incident response, patching, and change-management procedures.
+				6. Backup and disaster recovery
+				  - Define Recovery Time Objective (RTO) and Recovery Point Objective (RPO).
+				  - Configure backups and test restoration procedures.
+				  - Select a suitable disaster recovery strategy, such as backup and restore, pilot light, warm standby, or multi-site.
+				  - Consider cross-region recovery when business requirements justify it.
+			2. Example: Designing a production web application
+			    For a typical production application, I might choose this architecture:
+				  Route 53 +    CloudFront +      AWS WAF
+				   (DNS)   (content delivery) ( web protection )
+                                  |
+					Application Load Balancer ( Traffic distribution and health checks )
+					AZ-1 ( Private EC2s)        (AZ-2 Private EC2s)
+					              |
+				        ElastiCache + Amazon RDS ( Caching and managed database )
+						          |
+                Additionally ( CloudWatch monitoring, IAM security, backups, and cost controls apply across the architecture.)
+				The final architecture would depend on the application's workload, business criticality, compliance requirements, budget, and recovery objectives.
+		    3. AWS Well-Architected Framework
+			    A good way to structure your answer in an interview is to mention the six pillars of the AWS Well-Architected Framework:
+				  Pillar                     	Main focus
+				  Operational excellence	     Operate, monitor, and improve systems
+				  Security	                     Protect systems and data
+				  Reliability                    Recover from failures and meet availability targets
+				  Performance efficiency         Use resources efficiently
+				  Cost optimization	             Avoid unnecessary expenditure
+				  Sustainability	             Reduce resource consumption and environmental impact
+			Remember for the interview: Start by gathering business and technical requirements, then design around security, reliability, performance, and cost. Don't select AWS services before understanding the problem they need to solve.
+			These are the four key factors to consider when designing an AWS cloud solution, along with the AWS services that support them.
+			Key factor	        Meaning	AWS services / features
+			Scalability	         Handle increasing or decreasing workloads based on demand.	Amazon EC2, EC2 Auto Scaling Groups
+			Reliability	         Keep applications available and recover from failures.	Multi-AZ deployments, Elastic Load Balancing, Amazon Route 53
+			Security	         Protect cloud resources and data from unauthorized access.	AWS IAM, Security Groups, NACLs, AWS KMS
+			Cost optimization	 Reduce unnecessary spending while meeting performance requirements.	AWS Cost Explorer, AWS Budgets, AWS Trusted Advisor
+			  Example: How to explain this in an interview
+				- Scalability: I use EC2 Auto Scaling Groups to automatically add instances during peak traffic and remove them when demand decreases.
+				- Reliability: I deploy application instances across multiple Availability Zones and use a load balancer to distribute traffic.
+				- Security: I use IAM roles and least-privilege policies to ensure users and applications have only the permissions they require.
+				- Cost optimization: I use AWS Cost Explorer to analyze spending and identify opportunities to reduce costs through right-sizing and resource optimization.
+				Easy way to remember: Scalability = grow with demand; Reliability = stay available; Security = protect resources; Cost optimization = avoid unnecessary spending.
+		6.  What do you think AWS is missing from a solutions architect's perspective?
+		    From a Solutions Architect's perspective, I believe AWS is a mature cloud platform, but there is room for improvement in cost predictability, service simplicity, multi-cloud interoperability, and unified observability. For example, in a large enterprise environment, managing costs and IAM permissions across multiple AWS accounts can be complex. More intelligent automation and centralized visibility could simplify operations, improve security, and help organizations make better architectural decisions.
+
+<!-- Original question number: 7 -->
+		7. Imagine Google decides to host YouTube.com on AWS. How would you design the solution architecture? (Search in ChatGPT)
+		    If Google decided to host YouTube on AWS, I would design a globally distributed, highly available, and scalable architecture.
+			I would use Amazon Route 53 for DNS, CloudFront for global video delivery, and AWS WAF and Shield for security. The application layer would run on ECS, EKS, or EC2 Auto Scaling across multiple Availability Zones behind load balancers.
+			I would use Amazon S3 to store uploaded videos and transcoded content. Video uploads would trigger asynchronous processing using services such as SQS and AWS Elemental MediaConvert. The processed videos would then be delivered to users through CloudFront.
+			For application data, I would select Aurora, RDS, DynamoDB, and caching services based on workload requirements. I would use CloudWatch for monitoring, IAM for access control, KMS for encryption, and AWS Budgets for cost governance.
+			Finally, I would implement automated scaling, multi-AZ availability, data protection, and a tested disaster recovery strategy. My main design priorities would be low latency, reliability, security, scalability, and cost efficiency.
+
+<!-- Original question number: 8 -->
+		8. How will you design an e-commerce application using AWS services? (Search in ChatGPT)
+			I would design the e-commerce application using a highly available, scalable, and secure AWS architecture.
+			For the frontend and content delivery, I would use Amazon CloudFront, Route 53, and AWS WAF. I would host the application on Amazon ECS with Fargate across multiple Availability Zones, behind an Application Load Balancer, and configure auto scaling to handle changing traffic.
+			For transactional data such as customers and orders, I would use Amazon Aurora or RDS. I would use DynamoDB for suitable high-scale workloads such as shopping carts, ElastiCache to reduce database load, and Amazon S3 for product images and other static content.
+			For order processing, I would use Amazon SQS and EventBridge to decouple background operations such as notifications, invoicing, and fulfillment. Payment processing would integrate with a secure external payment gateway.
+			For security and operations, I would implement private subnets, security groups, IAM least privilege, encryption, CloudWatch monitoring, CloudTrail auditing, and automated backups.
+			Finally, I would optimize costs through caching, right-sizing, auto scaling, and storage lifecycle policies. I would validate the architecture through load testing, security testing, and disaster recovery exercises before production deployment.
+
+<!-- Original question number: 9 -->
+		9. You have a web application hosted on an EC2 instance. How can you ensure high availability and fault tolerance for this application?
+		    To ensure high availability and fault tolerance for a web application hosted on Amazon EC2, I would design the architecture across multiple Availability Zones within an AWS Region.
+			First, I would deploy an Application Load Balancer across multiple Availability Zones to distribute incoming traffic across healthy EC2 instances.
+			Next, I would configure an EC2 Auto Scaling Group across at least two Availability Zones, with appropriate minimum, desired, and maximum capacity. I would configure health checks and scaling policies so that unhealthy instances are replaced automatically and additional instances are launched during traffic spikes.
+			For the database layer, I would use Amazon RDS Multi-AZ to maintain a standby database in another Availability Zone and support automatic failover. I would also enable automated backups and regularly test recovery procedures.
+			For additional resilience, I would use Amazon CloudFront for content delivery, AWS WAF for web application protection, and Amazon CloudWatch for monitoring, alarms, and proactive incident detection. I would use Amazon SNS to notify the operations team of critical alerts.
+			Finally, I would test Availability Zone failures, instance failures, load spikes, and database failover scenarios to validate the architecture.
+			This design minimizes single points of failure, enables automatic recovery from common infrastructure failures, improves application availability, and allows the application to scale based on demand.
