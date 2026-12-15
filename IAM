@@ -1,0 +1,111 @@
+1.What are IAM users ?
+. IAM users are individuals with unique credentials that can be used to access AWS services.
+
+. IAM users are not separate accounts. They are users within the same AWS account.
+
+. IAM users can be used when we want to share our AWS accounts with other users.
+
+. When we create IAM users, we can choose the type of access and share the credentials with the users.
+
+2. What are IAM Groups ?
+. IAM groups are collections of users, simplifying permission management by applying policies to multiple users at once.
+
+. IAM groups can be used to easily manage the permissions for multiple users.
+
+. When we create an IAM user, we can assign the users to an IAM group which has the necessary permissions.
+
+. Instead of assigning the permissions at the users level which can be difficult to manage if they are many users, we can make use of groups which will help us to manage all the permissions for multiple users from one place.
+
+3. What are the different types of IAM policies ?
+. Policies are simple JSON documents which defined the permissions for the user accounts.
+
+. It defines what actions an IAM user can take when they login to the AWS account.
+
+. We have 2 types of IAM policies.
+
+. Managed policies ( AWS managed policies, These are created and maintained by AWS )
+
+. Customer managed policies ( These are created and maintained by you/your organization )
+
+. Inline policies ( An inline policy is an IAM policy that is directly embedded into a single IAM user, group, or role. It is not a standalone policy that you can attach to another role. Inline policies are useful when the permissions are tightly coupled to one specific identity and you don't want that policy reused elsewhere.)
+
+4. What is AWS IAM and why is it important?
+. IAM is Amazon Web Service's Identity and Access Management service.
+
+. It enables you to securely manage users, groups, roles, and their access to AWS resources.
+
+. IAM ensures proper control and authorization over AWS resources.
+
+5. Explain IAM roles and their benefits ?
+. IAM roles are a way to delegate permissions to entities you trust, like AWS services or users in different accounts.
+
+. They enhance security by eliminating the need to share credentials.
+
+. An AWS IAM Role is an identity that provides temporary permissions to AWS resources or users without requiring long-term access credentials. A role contains permissions policies that define what actions are allowed, and the role can be assumed by trusted entities such as EC2 instances, Lambda functions, IAM users, or other AWS accounts. Roles are commonly used to follow the least-privilege principle and avoid storing permanent AWS access keys in applications or servers.
+
+. An IAM role is an AWS identity with permissions that can be assumed by trusted entities to obtain temporary credentials and access AWS resources without using long-term credentials.
+
+6. What is an IAM policy?
+. An IAM policy is a JSON document that defines permissions.
+
+. It consists of statements containing an effect (Allow/Deny), actions (AWS service operations), resources (the target resources for actions), and optional conditions.
+
+7. What's the difference between IAM policies and resource-based policies?
+. IAM policies apply to users, groups, and roles, controlling their access to AWS services.
+
+· Resource-based policies, on the other hand, apply directly to AWS resources like S3 buckets, determining who can access them.
+
+8. How do you ensure that a user has temporary access to AWS resources without long-term credentials?
+. You can use IAM roles with temporary credentials and access keys obtained through AWS Security Token Service (STS).
+
+. These credentials are short-lived and can be assumed by trusted users or services.
+
+9. What is the principle of least privilege in AWS IAM?
+. The principle of least privilege states that users and entities should have only the minimum permissions required to perform their tasks.
+
+. It reduces the risk of unauthorized actions.
+
+10. How do you secure your AWS account's root user?
+. AWS recommends setting up strong multi-factor authentication (MFA) for the root user.
+
+. You should also create IAM users and assign appropriate permissions instead of using the root user.
+
+11. Explain cross-account IAM roles and their use cases ?
+. Cross-account IAM roles enable users from one AWS account to access resources in another account.
+
+. They're useful for sharing resources securely between different accounts, such as for collaboration or outsourcing.
+
+12. How can you track changes and monitor AWS IAM activities?
+. AWS CloudTrail records API activity in your account, including changes to IAM users, policies, and roles.
+
+. You can use CloudWatch to monitor and analyse these logs.
+AWS IAM Scenario-Based Interview Questions and Answers
+1. You have multiple AWS accounts within your organization, and you need to grant permissions to users across these accounts. How can you achieve this securely?
+"I would use AWS Organizations to centrally manage multiple AWS accounts and cross-account IAM roles to securely grant access between them. I would configure IAM trust policies and least-privilege permissions in the target accounts. Authorized users can assume these roles using AWS STS, which provides temporary credentials instead of permanent access keys. Additionally, I would implement Service Control Policies for governance, IAM Identity Center for centralized user access, and CloudTrail for auditing. This provides secure and scalable multi-account access management."
+
+2. A developer needs to access an S3 bucket for a limited time to troubleshoot an issue. How can you provide temporary access without sharing long- term credentials?
+"I would use AWS IAM Roles with AWS Security Token Service to provide temporary access to the S3 bucket. I would create an IAM role with read-only S3 permissions and allow the developer to assume it using STS AssumeRole. STS generates temporary credentials that expire after a specified duration, such as one hour. This ensures secure access without sharing permanent credentials."
+
+3. You want to ensure that all IAM users in your AWS account have multi-factor authentication (MFA) enabled. How can you enforce this policy?
+"To ensure all IAM users have MFA enabled, I would create an IAM policy that requires MFA authentication for accessing AWS resources. I would use the aws:MultiFactorAuthPresent condition key to deny sensitive operations when MFA is not used. I would apply this policy to all relevant IAM users while allowing the necessary permissions for initial MFA registration. Additionally, I would use IAM credential reports and AWS Config to identify users without MFA and monitor compliance. This helps prevent unauthorized access even if a user's password is compromised."
+
+4. You are managing a large team of developers, and you want to reduce the administrative overhead of managing IAM users individually. What solution can you implement?
+"I would implement AWS IAM Identity Center, formerly AWS Single Sign-On, to centrally manage user access across multiple AWS accounts. I would integrate it with our corporate identity provider, such as Microsoft Entra ID, using SAML and SCIM. Then I would create permission sets and assign access to developer groups based on their responsibilities. This eliminates the need to manage individual IAM users in every AWS account, supports centralized authentication and MFA, and simplifies access administration."
+
+5. You have a Lambda function that needs to access resources in an S3 bucket. How can you grant this function the necessary permissions securely?
+"I would create an IAM execution role for the Lambda function and attach a least-privilege policy granting access to the required S3 bucket. I would configure the trust policy to allow Lambda to assume the role. Lambda automatically receives temporary credentials, so there is no need to hardcode AWS access keys. This provides secure and controlled access to S3 resources."
+
+6. You need to provide an external contractor with temporary access to your AWS environment. What is a secure way to do this?
+"I would create an AWS IAM role with least-privilege permissions and allow the external contractor to assume it using AWS STS. STS provides temporary credentials that expire after a specified duration, such as one hour. I would configure a restrictive trust policy, enforce MFA where appropriate, and enable CloudTrail auditing. Once the contractor completes the work, I would remove their access authorization and revoke active sessions if necessary. This provides secure temporary access without sharing long-term AWS credentials."
+
+7. You want to restrict access to certain EC2 instances based on specific tags (e.g., "Environment" = "Production"). How can you achieve this?
+"I would implement tag-based access control using AWS IAM policies. I would tag EC2 instances with attributes such as Environment=Production or Environment=Development. Then I would create IAM policies using the ec2:ResourceTag/Environment condition key to allow or deny actions based on those tags. For example, developers could start and stop Development instances but would be restricted from managing Production instances. I would also protect the tags from unauthorized modification and use least-privilege permissions to enforce security."
+
+8. Your organization has multiple departments, each with its own AWS resources. How can you implement IAM policies to isolate access between departments?
+"To isolate AWS resources between departments, I would use AWS Organizations and Service Control Policies (SCPs). First, I would create separate AWS accounts for departments such as Finance, HR, Development, and IT. Next, I would organize these accounts into Organizational Units. I would then create SCPs to restrict unauthorized actions and attach them to the appropriate departmental OUs. For example, I could restrict Finance accounts from performing certain administrative operations and prevent unauthorized cross-account role assumption. Additionally, I would use IAM Identity Center to assign department-specific access permissions. This provides centralized governance, stronger account isolation, and consistent security controls across the organization."
+
+9. You want to enable developers to launch EC2 instances for development purposes but prevent them from creating overly large instances. How can you enforce instance size restrictions?
+"I would use AWS IAM policies with the ec2:InstanceType condition key. I would configure a policy allowing only approved instance types, such as t3.micro, t3.small, and t3.medium, while explicitly denying larger instance types. For environments with multiple AWS accounts, I would implement AWS Organizations Service Control Policies (SCPs) to enforce these restrictions centrally. This ensures developers can launch EC2 instances for development while preventing oversized deployments and controlling AWS costs."
+
+10. You have an application that needs to access an RDS database securely. How can you ensure the application's credentials are kept secret and rotated regularly?
+"I would use AWS Secrets Manager to securely store RDS credentials, enable automatic password rotation, and grant the application's IAM role least-privilege access to retrieve secrets securely without hardcoding credentials."
