@@ -1,0 +1,18 @@
+# 06 AWS KMS Encryption
+
+Original question numbers: Q20, Q28
+
+<!-- Original question number: 20 -->
+		20. Your organization needs to ensure compliance with encryption requirements for data at rest. How can AWS Key Management Service (KMS) help?
+		    . AWS KMS allows you to create and manage encryption keys, enabling you to encrypt and decrypt data at rest and meet compliance requirements.
+
+<!-- Original question number: 28 -->
+		28. What is the difference between AWS Secrets Manager and AWS KMS?
+		    AWS Secrets Manager is used to securely store, retrieve, and rotate sensitive information such as database passwords, API keys, and application credentials. AWS KMS is used to create, manage, and control cryptographic keys for encrypting and decrypting data.
+			For example, if an application running on EC2 connects to an RDS database, I would store the database credentials in Secrets Manager and use KMS to encrypt those credentials at rest. I would configure IAM roles and policies to control access and enable auditing through CloudTrail.
+			Both services complement each other rather than replace each other.
+			Quick memory trick
+			- Secrets Manager = Password vault
+			- KMS = Encryption key manager
+			- IAM = Who is allowed to access it?
+			- CloudTrail = Who performed which API action, and when?
