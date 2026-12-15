@@ -107,5 +107,79 @@ AWS IAM Scenario-Based Interview Questions and Answers
 9. You want to enable developers to launch EC2 instances for development purposes but prevent them from creating overly large instances. How can you enforce instance size restrictions?
 "I would use AWS IAM policies with the ec2:InstanceType condition key. I would configure a policy allowing only approved instance types, such as t3.micro, t3.small, and t3.medium, while explicitly denying larger instance types. For environments with multiple AWS accounts, I would implement AWS Organizations Service Control Policies (SCPs) to enforce these restrictions centrally. This ensures developers can launch EC2 instances for development while preventing oversized deployments and controlling AWS costs."
 
+# 03 IAM and Access Management
+
+Original question numbers: Q16, Q30, Q35, Q54
+
+<!-- Original question number: 16 -->
+		16. Explain the difference between an Amazon S3 bucket policy and an IAM policy.
+		     An S3 bucket policy and an IAM policy are both JSON-based policies used to control access to AWS resources, but they differ in where they are attached and how access is managed.
+				- S3 bucket policy: A resource-based policy attached directly to an S3 bucket. It defines who can access that bucket and what actions they can perform.
+				- IAM policy: An identity-based policy attached to an IAM user, group, or role. It defines which AWS actions that identity is allowed or denied to perform on specified resources.
+				Key differences
+				Feature	                S3 Bucket Policy	                          IAM Policy
+				Policy type	             Resource-based	                                Identity-based
+				Attached to	             S3 bucket	                                    IAM user, group, or role
+				Controls	             Access to a specific bucket and its objects	Permissions for one or more AWS services
+				Cross-account access	 Can grant access to external AWS accounts	    Can grant permissions to identities within the applicable account; 
+				                                                                        cross-account access generally also requires authorization from the resource-owning account
+				Explicit deny	         Overrides an applicable allow	                Overrides an applicable allow
+				Common use case	         Allow another AWS account to access a bucket	Allow an EC2 IAM role to read S3 objects
+			 Scenario-based interview question
+				Interviewer: An EC2 instance cannot access an S3 bucket even though the IAM role has s3:GetObject permission. How would you troubleshoot it?
+				Answer:
+				1. Verify that the EC2 instance is using the expected IAM role.
+				2. Check the IAM policy for the correct bucket ARN and object ARN.
+				3. Review the S3 bucket policy for explicit denies or restrictive conditions.
+				4. Check whether an AWS Organizations SCP, permissions boundary, session policy, or VPC endpoint policy restricts access.
+				5. Verify that the bucket and object names are correct and, if applicable, check KMS permissions for SSE-KMS-encrypted objects.
+			Important: An IAM allow does not override an applicable explicit deny. For cross-account access, the identity's permissions and the resource owner's authorization must both permit the operation. An IAM policy defines what an identity can do, while an S3 bucket policy defines who can access a bucket and what they can do with its resources.”
+
+<!-- Original question number: 30 -->
+		30. Explain the concept of IAM roles in AWS.
+		    AWS IAM roles are identities that have a set of permissions and can be assumed by trusted users, applications, or AWS services to obtain temporary security credentials for accessing AWS resources.
+			Unlike IAM users, roles do not have permanent passwords or long-term access keys associated with them.
+			Key concepts
+			- AWS services: Services such as EC2 and Lambda can assume roles to access other AWS resources.
+			- IAM users: Authorized users can assume roles to obtain permissions for specific tasks.
+			- AWS resources: Applications running on AWS can use roles to access services such as S3, DynamoDB, and RDS-related resources.
+			- Temporary credentials: AWS Security Token Service (STS) provides temporary credentials when a role is assumed.
+			- Least privilege: Roles should grant only the permissions required for the task.
+			Real-time scenario
+			Suppose an EC2 instance needs to download application logs from an S3 bucket.
+			1. Create an IAM role with permission to read objects from the required S3 bucket.
+			2. Configure the role's trust policy to allow EC2 to assume it.
+			3. Attach the role to the EC2 instance through an instance profile.
+			4. The application uses the AWS SDK to obtain temporary credentials automatically.
+			5. The application accesses S3 without storing permanent AWS access keys on the instance.
+			     Amazon EC2 ( Application requests S3 access )
+                       |
+			    IAM Role + AWS STS ( Temporary credentials and permissions )
+				       |
+				Amazon S3 ( Access only to authorized objects )
+			IAM User vs. IAM Role
+			Feature	            IAM User	                                 IAM Role
+			Credentials	         Can have long-term credentials	              Uses temporary credentials when assumed
+			Identity	         Represents a user or application identity	  Represents an assumable set of permissions
+			Typical use	         Individual identity where needed	          AWS workloads and delegated access
+			Security practice	 Avoid long-term keys where possible	      Prefer temporary credentials
+			One-line interview answer
+			      “IAM roles provide temporary, controlled access to AWS resources for trusted users, applications, and AWS services, reducing reliance on long-term credentials and supporting least-privilege security.”
+			Interview tip: Remember the distinction between a role's trust policy (who can assume the role) and its permissions policy (what the role can do).
+
+<!-- Original question number: 35 -->
+		35. Explain the concept of IAM roles in AWS.
+		    "An IAM role in AWS is an identity that provides temporary permissions to access AWS services and resources.
+			Unlike IAM users, IAM roles do not have permanent credentials such as passwords or long-term access keys.
+			Instead, IAM roles are assumed by AWS services, users, or applications to obtain temporary credentials through AWS STS.
+			For example, if an EC2 instance needs to access an S3 bucket, I would create an IAM role with the required S3 permissions and attach it to the EC2 instance using an instance profile.
+			This allows the EC2 instance to access S3 securely without storing AWS access keys in the application.
+			IAM roles are commonly used for EC2-to-S3 access, Lambda execution, cross-account access, and federated authentication.
+
+<!-- Original question number: 54 -->
+		54. Your company is concerned about compliance and auditability. How can AWS Identity and Access Management (IAM) help with these concerns?
+		    "I would use AWS IAM to enforce least-privilege access, role-based permissions, and MFA to protect AWS resources. I would use IAM roles with temporary credentials instead of permanent access keys. For auditing, I would integrate IAM with AWS CloudTrail to record API activities and identify who performed specific actions. Additionally, I would use IAM Access Analyzer to review permissions, AWS Config to monitor configuration compliance, and AWS Audit Manager to collect audit evidence. This provides access governance, accountability, and support for compliance requirements."
+
+
 10. You have an application that needs to access an RDS database securely. How can you ensure the application's credentials are kept secret and rotated regularly?
 "I would use AWS Secrets Manager to securely store RDS credentials, enable automatic password rotation, and grant the application's IAM role least-privilege access to retrieve secrets securely without hardcoding credentials."
