@@ -1,0 +1,17 @@
+# 15 Cost Management and Optimization
+
+Original question numbers: Q33, Q38
+
+<!-- Original question number: 33 -->
+		33. Your organization wants to track expenses and allocate costs accurately for different AWS resources and departments. How can you achieve this?
+		For further questions and answers watch these episodes.
+
+<!-- Original question number: 38 -->
+		38. Your organization wants to track expenses and allocate costs accurately for different AWS resources and departments. How can you achieve this?
+		    "To track AWS expenses and accurately allocate costs across departments, I would implement "AWS Cost Allocation Tags"
+			For example, I would assign tags such as Department, Project, Environment, and CostCenter to AWS resources like EC2 instances, RDS databases, and S3 buckets.
+			I would then activate these tags as cost allocation tags in the AWS Billing and Cost Management console.
+			Using AWS Cost Explorer, I can filter and group costs by department, project, or environment to understand which teams are consuming AWS resources.
+			Additionally, I would configure AWS Budgets to monitor spending limits and send alerts when costs exceed predefined thresholds.
+			For detailed reporting, I would use AWS Cost and Usage Reports to analyze resource-level consumption.
+			This approach improves cost visibility, accountability, and optimization across the organization.
