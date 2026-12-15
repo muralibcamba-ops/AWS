@@ -1,0 +1,62 @@
+# 11 Serverless Lambda API Gateway IoT
+
+Original question numbers: Q23, Q26, Q63
+
+<!-- Original question number: 23 -->
+		23. Explain the benefits of using AWS Lambda for serverless computing.
+				AWS Lambda is a serverless compute service that lets you run code without provisioning or managing servers. It automatically runs your code in response to events and scales according to demand.
+			Key benefits
+				1. No server management: AWS manages the underlying infrastructure, operating system maintenance, and capacity.
+				2. Automatic scaling: Lambda automatically scales the number of concurrent executions based on incoming requests, subject to service quotas.
+				3. Pay-per-use pricing: You pay for requests and execution duration rather than maintaining servers that sit idle.
+				4. Event-driven execution: Lambda can be triggered by services such as Amazon S3, API Gateway, DynamoDB, EventBridge, and SQS.
+				5. High availability: AWS manages the infrastructure across multiple Availability Zones within a Region.
+				6. Faster development: Developers can focus on application logic instead of server provisioning and maintenance.
+				7. Integration with AWS services: Lambda works seamlessly with other AWS services to automate operational tasks and build applications.
+			Real-time scenario
+				Suppose an application uploads thousands of files to an Amazon S3 bucket daily. I can configure an S3 event notification to trigger a Lambda function whenever a new file is uploaded.
+				The Lambda function can validate the file, process its contents, and store the results in Amazon DynamoDB. During peak uploads, Lambda scales automatically to handle concurrent events, subject to configured limits.
+			Example architecture:
+			     Amazon S3 ( File uploaded )
+			         |
+				AWS Lambda ( Triggered to process the file )
+				     |
+				Amazon DynamoDB ( Stores processed results )
+            Lambda vs. EC2
+			Feature	                           AWS Lambda	                                  Amazon EC2
+			Infrastructure	                  Managed by AWS	                               You manage the instance OS and configuration
+			Scaling	                          Automatic execution scaling	                   Configure Auto Scaling as needed
+			Billing	                          Requests and execution duration	               Instance runtime and associated resources
+			Best suited for	                  Event-driven functions and short-lived tasks	   Long-running applications and workloads needing OS control
+			One-line interview answer: 
+			    AWS Lambda reduces operational overhead, scales automatically, follows a pay-per-use model, and enables event-driven applications without requiring server management.
+			Interview tip: 
+			    Lambda is ideal for event processing, API backends, scheduled automation, and lightweight operational tasks. It is not the best choice for every workload—for example, applications requiring continuous execution or full operating-system control may be better suited to EC2 or containers.
+
+<!-- Original question number: 26 -->
+		26. Your application needs to deliver real-time messages to connected clients. What AWS service is suitable for this use case?
+		    Amazon API Gateway WebSocket APIs are suitable for delivering real-time, two-way messages between your application and connected clients over a persistent WebSocket connection.
+			Key benefits
+			- Real-time communication: Send and receive messages without repeatedly establishing HTTP connections.
+			- Two-way communication: Clients and servers can exchange messages over the same connection.
+			- Scalability: AWS manages the WebSocket API infrastructure.
+			- Integration: Connect with AWS Lambda, DynamoDB, and other backend services.
+			- Use cases: Chat applications, live notifications, gaming, dashboards, and real-time collaboration.
+			Real-time scenario
+			Suppose I am building a live chat application:
+			1. A client establishes a WebSocket connection through API Gateway.
+			2. API Gateway invokes Lambda to process an incoming message.
+			3. The backend identifies the intended recipient.
+			4. The application uses the API Gateway Management API to send the message to the recipient's active connection.
+			5. DynamoDB can store messages or connection IDs when needed.
+			Which AWS service should you choose?
+			Requirement	AWS service
+			Real-time, two-way messaging with connected clients	Amazon API Gateway WebSocket APIs
+			Publish/subscribe messaging between applications	Amazon SNS
+			Queue-based asynchronous messaging	Amazon SQS
+			Managed real-time GraphQL subscriptions	AWS AppSync
+			One-line interview answer: I would use Amazon API Gateway WebSocket APIs for real-time, bidirectional communication with connected clients, integrating Lambda for message processing and DynamoDB when persistent storage is required.
+
+<!-- Original question number: 63 -->
+		63. You want to implement a serverless architecture to process data from loT devices. What AWS service can help you with real-time data processing?
+		    "I would use AWS IoT Core integrated with AWS Lambda for serverless, real-time IoT data processing. AWS IoT Core securely collects data from connected devices using protocols such as MQTT. IoT Rules can trigger Lambda functions to process incoming messages, validate sensor readings, and detect anomalies. The processed data can be stored in DynamoDB or S3, while Amazon SNS can generate alerts. This architecture automatically scales with demand and eliminates the need to manage servers."
