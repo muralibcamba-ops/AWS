@@ -462,7 +462,7 @@ Yes. We can attach or replace an IAM role on an existing EC2 instance using the 
 ###################################################################################################################################################
 # AWS VPC, Subnet, NACL & EC2 Connectivity – Scenario-Based Interview Questions
 
-## 1. EC2 Instance in a Public Subnet Cannot Access the Internet
+## 31. EC2 Instance in a Public Subnet Cannot Access the Internet
 
 **Scenario:**
 
@@ -502,7 +502,7 @@ curl -I https://www.google.com
 
 ---
 
-## 2. EC2 Instance in a Private Subnet Cannot Access the Internet
+## 32. EC2 Instance in a Private Subnet Cannot Access the Internet
 
 **Scenario:**
 
@@ -542,7 +542,7 @@ Destination       Target
 
 ---
 
-## 3. EC2 Instance Can Access the Internet but Cannot Be Accessed Through SSH
+## 33. EC2 Instance Can Access the Internet but Cannot Be Accessed Through SSH
 
 **Scenario:**
 
@@ -575,7 +575,7 @@ sudo firewall-cmd --list-all
 
 ---
 
-## 4. EC2 Instance Cannot Communicate With Another EC2 Instance in the Same VPC
+## 34. EC2 Instance Cannot Communicate With Another EC2 Instance in the Same VPC
 
 **Scenario:**
 
@@ -612,7 +612,7 @@ nc -zv <destination-private-ip> 8080
 
 ---
 
-## 5. EC2 Instances in Different VPCs Cannot Communicate
+## 35. EC2 Instances in Different VPCs Cannot Communicate
 
 **Scenario:**
 
@@ -658,7 +658,7 @@ Destination       Target
 
 ---
 
-## 6. EC2 Connectivity Fails After Modifying NACL Rules
+## 36. EC2 Connectivity Fails After Modifying NACL Rules
 
 **Scenario:**
 
@@ -691,7 +691,7 @@ I would verify:
 
 ---
 
-## 7. EC2 Instance Can Be Accessed From One IP but Not Another
+## 37. EC2 Instance Can Be Accessed From One IP but Not Another
 
 **Scenario:**
 
@@ -725,7 +725,7 @@ If the second administrator uses a different public IP, the rule will not match.
 
 ---
 
-## 8. EC2 Instance Can Ping Another Instance but Application Connection Fails
+## 38. EC2 Instance Can Ping Another Instance but Application Connection Fails
 
 **Scenario:**
 
@@ -759,7 +759,7 @@ nc -zv <destination-ip> 8080
 
 ---
 
-## 9. EC2 Instance Cannot Resolve Domain Names
+## 39. EC2 Instance Cannot Resolve Domain Names
 
 **Scenario:**
 
@@ -794,7 +794,7 @@ getent hosts google.com
 
 ---
 
-## 10. EC2 Instance Connectivity Fails After Moving It to Another Subnet
+## 40. EC2 Instance Connectivity Fails After Moving It to Another Subnet
 
 **Scenario:**
 
@@ -817,7 +817,7 @@ I would verify the network configuration associated with the new subnet.
 
 ---
 
-## 11. EC2 Instance Connectivity Fails Because of an Incorrect Route Table Association
+## 41. EC2 Instance Connectivity Fails Because of an Incorrect Route Table Association
 
 **Scenario:**
 
@@ -850,7 +850,7 @@ Destination       Target
 
 ---
 
-## 12. EC2 Instance Cannot Communicate With S3 or DynamoDB
+## 42. EC2 Instance Cannot Communicate With S3 or DynamoDB
 
 **Scenario:**
 
@@ -882,7 +882,7 @@ S3 Prefix List    vpce-xxxxxxxx
 
 ---
 
-## 13. EC2 Instance in a Private Subnet Cannot Connect to an On-Premises Server
+## 43. EC2 Instance in a Private Subnet Cannot Connect to an On-Premises Server
 
 **Scenario:**
 
@@ -915,7 +915,7 @@ Destination       Target
 
 ---
 
-## 14. EC2 Instance Is Unreachable After Enabling a New NACL DENY Rule
+## 44. EC2 Instance Is Unreachable After Enabling a New NACL DENY Rule
 
 **Scenario:**
 
@@ -952,7 +952,7 @@ Traffic from `203.0.113.10` is denied because rule 110 matches before the defaul
 
 ---
 
-## 15. EC2 Instance Cannot Communicate Across VPCs Because of Overlapping CIDR
+## 45. EC2 Instance Cannot Communicate Across VPCs Because of Overlapping CIDR
 
 **Scenario:**
 
@@ -992,7 +992,7 @@ VPC B: 10.1.0.0/16
 
 ---
 
-# 16. Quick Revision: Security Group vs NACL
+# 46. Quick Revision: Security Group vs NACL
 
 | Feature | Security Group | NACL |
 |---|---|---|
@@ -1005,7 +1005,7 @@ VPC B: 10.1.0.0/16
 | Default behavior | Default SG allows outbound traffic and inbound from itself | Default NACL allows all inbound and outbound |
 | Custom default behavior | New SG denies inbound and allows outbound | New custom NACL denies all inbound and outbound |
 
-# 17. Important Ports to Remember
+# 47. Important Ports to Remember
 
 | Service | Protocol | Port |
 |---|---|---:|
@@ -1021,7 +1021,7 @@ VPC B: 10.1.0.0/16
 | Custom application | TCP | 8080 |
 | Ephemeral ports | TCP/UDP | OS-dependent range |
 
-# 18. AWS Connectivity Troubleshooting Tools
+# 48. AWS Connectivity Troubleshooting Tools
 
 | AWS Tool | Purpose |
 |---|---|
@@ -1033,7 +1033,7 @@ VPC B: 10.1.0.0/16
 | Systems Manager Session Manager | Access managed instances without inbound SSH/RDP |
 | CloudWatch | Monitor network metrics and alarms |
 
-# 19. Golden Interview Troubleshooting Sequence
+# 49. Golden Interview Troubleshooting Sequence
 
 Whenever an EC2 connectivity issue is reported, follow this sequence:
 
@@ -1067,4 +1067,586 @@ sudo firewall-cmd --list-all
 
 **Final Interview Tip:** Always distinguish between a routing issue, a Security Group issue, a stateless NACL issue, an OS firewall issue, and an application-level issue. Explain how you would prove the root cause rather than simply listing AWS services.
 		. We can change the IAM role on the fly when the running is in the running status.
+
+# 50. AWS EC2 – What Happens in the Background When You Change an Instance Type?
+
+## Interview Question
+
+**What happens in the background when you change the instance type of an EC2 instance in AWS? Explain the complete process.**
+
+## 1. Introduction
+
+Changing an EC2 instance type means changing the compute capacity allocated to the instance.
+
+For example:
+
+- Current instance type: `t3.medium`
+- New instance type: `m5.large`
+
+This change modifies the instance's allocated resources, such as:
+
+- vCPUs
+- Memory (RAM)
+- Network performance
+- EBS bandwidth
+- Instance family and generation
+
+For a standard EC2 instance type change, the instance must generally be stopped before modifying its type. This is not a live CPU or RAM upgrade.
+
+## 2. What Happens in the Background?
+
+### Step 1: Stop the EC2 Instance
+
+When we initiate a stop operation:
+
+1. AWS sends a shutdown request to the EC2 instance.
+2. The operating system begins its shutdown process.
+3. Running applications and services are stopped.
+4. The instance transitions from `running` to `stopping`.
+5. The instance eventually reaches the `stopped` state.
+6. The underlying compute resources are released.
+
+**Important:** Any data stored in RAM is lost when the instance stops. Data on instance-store volumes is also lost.
+
+### Step 2: Modify the Instance Type
+
+Once the instance reaches the `stopped` state:
+
+1. We select the required instance type.
+2. AWS validates whether the requested instance type is supported.
+3. AWS checks compatibility, including:
+   - CPU architecture
+   - Virtualization requirements
+   - Instance configuration
+   - Platform and other applicable constraints
+4. AWS updates the instance configuration with the new instance type.
+
+For example:
+
+```text
+Old instance type: t3.medium
+New instance type: m5.large
+```
+
+At this stage, the instance is still stopped. The new compute capacity is not yet available until the instance starts.
+
+### Step 3: Start the EC2 Instance
+
+When we start the instance:
+
+1. AWS identifies suitable underlying infrastructure.
+2. AWS allocates compute resources according to the new instance type.
+3. The instance receives the configured vCPU and memory capacity.
+4. The operating system boots from its existing EBS root volume.
+5. The operating system detects the available hardware resources.
+6. System services and applications start according to their configurations.
+
+**Note:** AWS may place the instance on different underlying physical infrastructure. However, changing the instance type does not guarantee that it will move to a different physical host.
+
+### Step 4: Verify the Instance
+
+After the instance starts, we should verify:
+
+- EC2 instance state is `running`.
+- System status check is passed.
+- Instance status check is passed.
+- SSH or RDP connectivity works.
+- CPU and memory are detected correctly.
+- Application services are running.
+- Application connectivity is working.
+- Load balancer target health is healthy, if applicable.
+- CloudWatch metrics are being reported.
+
+## 3. What Happens to Existing Resources?
+
+| Resource | What happens after changing instance type? |
+|---|---|
+| EBS root volume | Remains attached and data is retained. |
+| Additional EBS volumes | Generally remain attached. |
+| Private IPv4 address | Normally remains the same when the instance is restarted in the same subnet. |
+| Auto-assigned public IPv4 | May change after stopping and starting. |
+| Elastic IP | Remains associated, subject to configuration. |
+| Security groups | Remain associated. |
+| Subnet | Remains the same. |
+| RAM data | Lost during stop. |
+| Instance-store data | Lost during stop. |
+| EC2 instance ID | Remains the same. |
+
+## 4. What Are the Risks?
+
+### 1. Downtime
+
+The instance becomes unavailable during the stop, modification, and start process.
+
+### 2. Public IP Change
+
+If the instance uses an automatically assigned public IPv4 address, it may receive a different address after restarting.
+
+**Solution:** Use an Elastic IP where appropriate, or use a stable DNS/load-balancer endpoint.
+
+### 3. Instance Store Data Loss
+
+Data stored on instance-store volumes does not persist through a stop operation.
+
+**Solution:** Back up important data to EBS, S3, or another persistent storage solution.
+
+### 4. Instance Capacity Issues
+
+AWS might not have sufficient capacity for the requested instance type in the selected Availability Zone.
+
+In that case, the instance might fail to start.
+
+**Solution:** Consider another compatible instance type or an alternative Availability Zone, subject to the architecture and migration requirements.
+
+### 5. CPU Architecture Compatibility
+
+For example, changing from an x86-based instance to an ARM-based instance requires a compatible operating system, applications, and dependencies.
+
+A simple instance-type modification may not be sufficient for this architecture change.
+
+### 6. Application Startup Failure
+
+After restarting, applications or services may fail because of configuration, dependency, or resource-related issues.
+
+**Solution:** Validate application and system health after the change.
+
+## 5. AWS CLI Commands
+
+### Step 1: Stop the Instance
+
+```bash
+aws ec2 stop-instances \
+  --instance-ids i-xxxxxxxxxxxx
+```
+
+### Step 2: Check Instance State
+
+```bash
+aws ec2 describe-instances \
+  --instance-ids i-xxxxxxxxxxxx
+```
+
+Wait until the instance reaches the `stopped` state.
+
+### Step 3: Change Instance Type
+
+```bash
+aws ec2 modify-instance-attribute \
+  --instance-id i-xxxxxxxxxxxx \
+  --instance-type '{"Value":"m5.large"}'
+```
+
+### Step 4: Start the Instance
+
+```bash
+aws ec2 start-instances \
+  --instance-ids i-xxxxxxxxxxxx
+```
+
+### Step 5: Verify Instance Status
+
+```bash
+aws ec2 describe-instance-status \
+  --instance-ids i-xxxxxxxxxxxx \
+  --include-all-instances
+```
+
+Check that the instance is running and both status checks are passed.
+
+## 6. Important Interview Follow-up Questions
+
+### Q1. Can we change the EC2 instance type without stopping the instance?
+
+For a standard EC2 instance type modification, the instance generally needs to be stopped first.
+
+There are specialized AWS features and workflows for changing compute capacity, but a normal instance-type modification is not a live CPU or RAM upgrade.
+
+### Q2. Will the private IP address change?
+
+Normally, no. The primary private IPv4 address is retained when the instance is stopped and started in the same subnet.
+
+### Q3. Will the public IP address change?
+
+An automatically assigned public IPv4 address may change after stopping and starting the instance.
+
+An Elastic IP remains associated unless it is explicitly disassociated or otherwise changed.
+
+### Q4. Will EBS data be lost?
+
+No. EBS volumes are persistent storage and normally retain their data when an instance is stopped.
+
+However, instance-store data is lost when the instance stops.
+
+### Q5. What happens if AWS does not have enough capacity for the new instance type?
+
+The instance might fail to start because the requested instance capacity is unavailable in that Availability Zone.
+
+We can try another compatible instance type or consider another Availability Zone, depending on the architecture.
+
+### Q6. Can we change from an Intel-based instance to an ARM-based instance?
+
+It depends on operating system, application, and software compatibility.
+
+For example, moving from an x86-based instance to AWS Graviton requires ARM-compatible software and dependencies. It may require application migration or rebuilding the server rather than simply changing the instance type.
+
+### Q7. What if the EC2 instance is part of an Auto Scaling Group?
+
+For an instance managed by an Auto Scaling Group, manually changing its type is generally not the recommended approach.
+
+Recommended process:
+
+1. Update the Launch Template with the new instance type.
+2. Configure the desired deployment strategy.
+3. Use an Auto Scaling Instance Refresh.
+4. Allow Auto Scaling to replace instances gradually.
+5. Verify application health behind the load balancer.
+
+This approach helps reduce downtime.
+
+## 7. Production Environment Best Practices
+
+Before changing an EC2 instance type in production:
+
+1. Inform the application and infrastructure teams.
+2. Schedule a maintenance window.
+3. Check application dependencies.
+4. Take an EBS snapshot or verify existing backups.
+5. Check whether the instance uses instance-store volumes.
+6. Record the existing instance configuration.
+7. Verify that the target instance type is compatible.
+8. Check instance capacity in the Availability Zone.
+9. Stop the instance.
+10. Modify the instance type.
+11. Start the instance.
+12. Verify EC2 status checks.
+13. Verify SSH/RDP connectivity.
+14. Verify application services.
+15. Check load balancer target health.
+16. Monitor CloudWatch metrics and application logs.
+
+## 8. How to Avoid Downtime?
+
+If the application is running behind an Application Load Balancer and managed by an Auto Scaling Group, we can use a rolling replacement approach.
+
+Example:
+
+```text
+                    Users
+                      |
+                      |
+             Application Load Balancer
+                      |
+             -----------------------
+             |                     |
+          EC2 - Old             EC2 - Old
+             |                     |
+             -----------------------
+                      |
+             Update Launch Template
+                      |
+               Instance Refresh
+                      |
+             -----------------------
+             |                     |
+          EC2 - New             EC2 - New
+             |                     |
+             -----------------------
+                      |
+              Health Check
+                      |
+             Application Available
+```
+
+### Benefits
+
+- Reduced application downtime.
+- Gradual instance replacement.
+- Better availability.
+- Easier rollback planning.
+- Consistent instance configuration.
+
+The exact deployment strategy depends on the Auto Scaling Group settings, minimum healthy capacity, and application architecture.
+
+## 9. 45-Second Interview Answer
+
+**Question: What happens in the background when you change an EC2 instance type?**
+
+**Answer:**
+
+"When we change an EC2 instance type, AWS generally requires us to stop the instance first.
+
+During the stop process, the operating system shuts down, running processes terminate, and the underlying compute resources are released.
+
+Once the instance reaches the stopped state, we modify its instance type. AWS validates the requested configuration and updates the instance with the new type.
+
+When we start the instance, AWS allocates compute resources according to the new instance type, and the operating system boots from the existing EBS root volume.
+
+The EBS data is retained, and the private IP normally remains the same. However, an automatically assigned public IP may change, and instance-store data is lost.
+
+After startup, I verify EC2 status checks, SSH or RDP connectivity, application health, load balancer target health, and CloudWatch metrics.
+
+In production, I prefer using an Auto Scaling Group with a Launch Template update and Instance Refresh to minimize downtime."
+
+## 10. Key Points to Remember
+
+- EC2 instance type changes generally require stopping the instance.
+- CPU and RAM are allocated according to the new instance type.
+- EBS data is persistent.
+- Instance-store data is lost during stop.
+- Private IP normally remains unchanged.
+- Auto-assigned public IP may change.
+- Elastic IP remains associated.
+- Instance ID remains the same.
+- Capacity availability can affect startup.
+- Architecture compatibility must be checked.
+- Use Auto Scaling and Instance Refresh for safer production changes.
+
+---
+
+**Interview Tip:** Always explain the process in this order:
+
+`Stop Instance → Modify Instance Type → Start Instance → Verify Health`
+
+Then explain storage persistence, IP address behavior, instance-store data loss, and production downtime considerations.
+
+
+# 51. Difference Between Public IP and Elastic IP (EIP)
+
+## Introduction
+
+In AWS, both **Public IP** and **Elastic IP (EIP)** allow an EC2 instance to communicate with the internet.
+
+The main difference is:
+
+- **Public IP:** Automatically assigned public IPv4 address that can change.
+- **Elastic IP:** Static public IPv4 address allocated to your AWS account that remains the same until released.
+
+## 2. Difference Between Public IP and Elastic IP
+
+| Feature | Public IP | Elastic IP (EIP) |
+|---|---|---|
+| Meaning | Automatically assigned public IPv4 address | Static public IPv4 address allocated to your AWS account |
+| IP stability | Can change | Remains the same until released |
+| After stopping and starting EC2 | Usually changes | Remains associated |
+| After reboot | Normally remains the same | Remains the same |
+| Association | Automatically assigned | Can be associated or disassociated manually |
+| Reassignment | AWS manages assignment | Can be moved between eligible resources |
+| Cost | Public IPv4 address charges apply | Public IPv4 address charges apply |
+| Best use | Temporary or ordinary internet access | Applications requiring a fixed IP |
+
+## 3. How Public IP Works
+
+1. Launch an EC2 instance in a subnet configured to assign a public IPv4 address.
+2. AWS automatically assigns a public IP address.
+3. The instance can communicate with the internet through an Internet Gateway, provided routing and security rules allow it.
+4. If you stop and start the instance, the automatically assigned public IP can change.
+
+### Example
+
+**Before stopping:**
+
+```text
+EC2 Public IP = 13.201.10.25
+```
+
+**After stopping and starting:**
+
+```text
+EC2 Public IP = 13.201.20.45
+```
+
+The public IP changed because AWS can assign a new address after a stop/start operation.
+
+## 4. How Elastic IP Works
+
+1. Allocate an Elastic IP from AWS.
+2. AWS reserves a static public IPv4 address for your account.
+3. Associate the Elastic IP with an EC2 instance or supported network interface.
+4. Even if you stop and start the EC2 instance, the Elastic IP remains associated.
+5. You can disassociate it and associate it with another eligible instance or network interface.
+
+### Example
+
+**Before stopping:**
+
+```text
+EC2 Elastic IP = 13.201.10.25
+```
+
+**After stopping and starting:**
+
+```text
+EC2 Elastic IP = 13.201.10.25
+```
+
+The Elastic IP remains unchanged.
+
+## 5. Real-Time Scenario
+
+Imagine you host a website on an EC2 instance.
+
+Your website's DNS record points to:
+
+```text
+www.example.com -> 13.201.10.25
+```
+
+### Scenario A: Using Normal Public IP
+
+1. You stop the EC2 instance for maintenance.
+2. You change the instance type.
+3. You start the instance.
+4. AWS may assign a different public IP.
+5. Your DNS record may still point to the old IP.
+6. Website connectivity can be affected until DNS is updated.
+
+### Scenario B: Using Elastic IP
+
+1. You stop the EC2 instance.
+2. You change the instance type.
+3. You start the instance.
+4. The Elastic IP remains associated.
+5. Your DNS record continues pointing to the same IP.
+
+This is why Elastic IP is useful when a fixed public IPv4 address is required.
+
+## 6. AWS CLI Commands
+
+### Step 1: Allocate an Elastic IP
+
+```bash
+aws ec2 allocate-address --domain vpc
+```
+
+This command allocates an Elastic IP and returns details such as the allocation ID and public IP address.
+
+### Step 2: Associate Elastic IP with an EC2 Instance
+
+```bash
+aws ec2 associate-address \
+  --instance-id i-xxxxxxxxxxxx \
+  --allocation-id eipalloc-xxxxxxxx
+```
+
+### Step 3: Disassociate Elastic IP
+
+```bash
+aws ec2 disassociate-address \
+  --association-id eipassoc-xxxxxxxx
+```
+
+### Step 4: Release Elastic IP
+
+```bash
+aws ec2 release-address \
+  --allocation-id eipalloc-xxxxxxxx
+```
+
+**Note:** Replace the example instance ID, allocation ID, and association ID with actual AWS resource IDs.
+
+## 7. Important Interview Follow-up Questions
+
+### Q1. Does a public IP change when we reboot an EC2 instance?
+
+No. A normal reboot generally retains the public IP.
+
+However, a stop and start operation can change the automatically assigned public IP.
+
+### Q2. Does Elastic IP change when we stop and start an EC2 instance?
+
+No. The Elastic IP remains allocated to your AWS account and associated with the instance unless you disassociate or release it.
+
+### Q3. Can we move an Elastic IP from one EC2 instance to another?
+
+Yes. We can disassociate the Elastic IP from the first instance and associate it with another eligible instance or network interface.
+
+### Q4. Is Elastic IP free?
+
+AWS charges for public IPv4 addresses, including Elastic IPs.
+
+Check current AWS public IPv4 pricing before allocating addresses.
+
+### Q5. Can one EC2 instance have multiple Elastic IPs?
+
+Yes, subject to supported network interface configurations and AWS service quotas. Additional private IPv4 addresses and Elastic IP associations may be required.
+
+### Q6. What happens to Elastic IP if we terminate the EC2 instance?
+
+The Elastic IP is not automatically released just because the instance is terminated.
+
+It can remain allocated to your AWS account, and applicable charges may continue.
+
+### Q7. Can we use an Elastic IP with an Application Load Balancer?
+
+An Application Load Balancer does not provide a directly assignable Elastic IP.
+
+If a static IP requirement exists, consider AWS Global Accelerator or a Network Load Balancer with Elastic IP addresses, depending on the architecture.
+
+## 8. Real-Time Production Use Case
+
+Consider a production application running on an EC2 instance.
+
+The application needs a fixed public IP address because an external third-party system has allowlisted that IP.
+
+### Without Elastic IP
+
+- EC2 gets an automatically assigned public IP.
+- Instance is stopped and started.
+- Public IP may change.
+- Third-party allowlisting may stop working.
+- Application connectivity may be interrupted.
+
+### With Elastic IP
+
+- Allocate a static Elastic IP.
+- Associate it with the EC2 instance.
+- Provide the Elastic IP to the third-party team for allowlisting.
+- Stop and start the EC2 instance when required.
+- The Elastic IP remains associated.
+
+This helps maintain a consistent public IPv4 endpoint.
+
+## 9. 30-Second Interview Answer
+
+**Question: What is the difference between Public IP and Elastic IP in AWS?**
+
+**Answer:**
+
+"Public IP and Elastic IP both provide internet-facing IPv4 connectivity to an EC2 instance.
+
+A normal public IP is automatically assigned by AWS and can change when we stop and start the instance.
+
+An Elastic IP is a static public IPv4 address allocated to our AWS account. It remains the same even after stopping and starting the EC2 instance.
+
+We can also move an Elastic IP from one EC2 instance to another.
+
+For example, if we host a production website that requires a fixed IP address, we can use an Elastic IP so that the public endpoint remains unchanged during instance maintenance or replacement."
+
+## 10. Key Points to Remember
+
+- Public IP = Automatically assigned and potentially changeable.
+- Elastic IP = Static public IPv4 address.
+- Reboot = Normal public IP generally remains unchanged.
+- Stop/start = Normal public IP can change.
+- Elastic IP = Remains associated during stop/start.
+- Elastic IP can be reassigned.
+- Elastic IP is not automatically released when an EC2 instance is terminated.
+- AWS charges for public IPv4 addresses.
+
+## 11. Quick Revision
+
+| Question | Answer |
+|---|---|
+| Which IP can change after stop/start? | Public IP |
+| Which IP is static? | Elastic IP |
+| Which IP is useful for fixed IP allowlisting? | Elastic IP |
+| Can EIP be moved to another EC2 instance? | Yes |
+| Does reboot normally change public IP? | No |
+| Does terminating EC2 automatically release EIP? | No |
+
+---
+
+**Interview Tip:** Remember this simple statement:
+
+**Public IP can change; Elastic IP is static.**
 		
