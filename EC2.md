@@ -1649,4 +1649,1777 @@ For example, if we host a production website that requires a fixed IP address, w
 **Interview Tip:** Remember this simple statement:
 
 **Public IP can change; Elastic IP is static.**
-		
+
+#####################################################################################
+# EC2 ENI Related Questions
+# AWS EC2 ENI, IP Addressing and Network Configuration – Scenario-Based Interview Questions
+
+## 1. Important Networking Concepts
+
+Before attending an AWS interview, understand these concepts.
+
+| Term | Explanation |
+|---|---|
+| ENI | Elastic Network Interface – a virtual network card attached to an EC2 instance |
+| Primary ENI | Default network interface, usually device index 0 |
+| Secondary ENI | Additional network interface attached to an EC2 instance |
+| Primary Private IP | Main private IPv4 address assigned to an ENI |
+| Secondary Private IP | Additional private IPv4 addresses assigned to an ENI |
+| Public IP | Automatically assigned public IPv4 address |
+| Elastic IP | Static public IPv4 address allocated to your AWS account |
+| IPv6 | IP addressing protocol that uses 128-bit addresses |
+| MAC Address | Unique network interface hardware address |
+| Security Group | Stateful virtual firewall associated with an ENI |
+| Source/Destination Check | Setting that controls whether an instance can forward traffic not originating from or destined for itself |
+
+## 2. How Many IP Addresses Can an EC2 Instance Have?
+
+There is no single fixed number for all EC2 instances.
+
+The number depends on:
+
+1. EC2 instance type.
+2. Maximum network interfaces supported.
+3. Maximum private IPv4 addresses per network interface.
+4. IPv6 address limits.
+5. ENA queue allocation constraints on supported instance types.
+
+### Example Configuration
+
+Consider an illustrative EC2 configuration:
+
+```text
+EC2 Instance: Application Server
+
+Instance Type: Example instance type
+
+ENI 0:
+    Primary Private IP:   10.0.1.10
+    Secondary Private IP: 10.0.1.11
+    Secondary Private IP: 10.0.1.12
+
+ENI 1:
+    Primary Private IP:   10.0.2.10
+    Secondary Private IP: 10.0.2.11
+```
+
+Total:
+
+- 2 network interfaces.
+- 5 private IPv4 addresses.
+- Public IPv4 addresses may be associated separately.
+- IPv6 addresses may also be configured if supported by the subnet and instance type.
+
+**Important:** This is an example configuration, not a universal EC2 limit.
+
+### How to Check the Maximum ENI and IP Limits
+
+AWS CLI:
+
+```bash
+aws ec2 describe-instance-types \
+  --instance-types t3.medium \
+  --query 'InstanceTypes[].NetworkInfo'
+```
+
+To retrieve the maximum network interfaces and IPv4 addresses per interface:
+
+```bash
+aws ec2 describe-instance-types \
+  --instance-types t3.medium \
+  --query 'InstanceTypes[].NetworkInfo.{
+    MaximumNetworkInterfaces:MaximumNetworkInterfaces,
+    IPv4AddressesPerInterface:Ipv4AddressesPerInterface,
+    IPv6AddressesPerInterface:Ipv6AddressesPerInterface
+  }'
+```
+
+Replace `t3.medium` with the instance type you want to investigate.
+
+## 3. ENI (Elastic Network Interface) – Interview Questions
+
+### Q1. What is an ENI in AWS?
+
+**Answer:**
+
+An Elastic Network Interface is a virtual network card attached to an EC2 instance.
+
+It provides network connectivity and contains configuration such as:
+
+- Private IPv4 address.
+- Secondary private IPv4 addresses.
+- Public IPv4 association.
+- IPv6 addresses.
+- Security groups.
+- MAC address.
+- Source/destination check setting.
+
+### Q2. Can one EC2 instance have multiple ENIs?
+
+**Answer:**
+
+Yes. An EC2 instance can have multiple network interfaces depending on its instance type.
+
+Each ENI can have its own:
+
+- Private IP addresses.
+- Security groups.
+- MAC address.
+- Network configuration.
+
+### Q3. Can we detach the primary ENI from an EC2 instance?
+
+**Answer:**
+
+No. The primary network interface (device index 0) cannot be detached from an instance.
+
+However, secondary network interfaces can be detached when the applicable attachment conditions are met.
+
+### Q4. Can we attach an ENI from one EC2 instance to another?
+
+**Answer:**
+
+Yes.
+
+We can detach a secondary ENI from one EC2 instance and attach it to another compatible instance.
+
+Important conditions:
+
+- Both instances must be in the same Availability Zone.
+- The target instance must support another network interface.
+- The interface must be detached before attaching it elsewhere.
+
+The private IP addresses, MAC address, and security group configuration belong to the ENI and move with it.
+
+### Q5. What happens if an EC2 instance fails but its secondary ENI is available?
+
+**Answer:**
+
+We can detach the secondary ENI from the failed instance and attach it to a replacement EC2 instance in the same Availability Zone, provided the failure and attachment conditions permit it.
+
+This can help maintain a stable private IP address for applications.
+
+## 4. Private IP Address – Scenario-Based Questions
+
+### Q6. An EC2 instance has a private IP of 10.0.1.10. What happens to this IP after stopping and starting the instance?
+
+**Answer:**
+
+The primary private IP normally remains unchanged.
+
+Private IPv4 addresses are associated with the network interface and persist across stop/start operations.
+
+### Q7. Can we manually assign a private IP to an EC2 instance?
+
+**Answer:**
+
+Yes.
+
+We can specify a primary private IPv4 address during instance launch or assign secondary private IPv4 addresses to its network interface.
+
+Example:
+
+```text
+EC2 Instance:
+    Primary Private IP: 10.0.1.10
+
+    Secondary Private IP:
+        10.0.1.11
+        10.0.1.12
+```
+
+The addresses must belong to the IPv4 CIDR range of the selected subnet and be available.
+
+### Q8. Can we move a secondary private IP from one EC2 instance to another?
+
+**Answer:**
+
+Yes.
+
+A secondary private IPv4 address can be reassigned between network interfaces, subject to AWS restrictions.
+
+This is useful for failover scenarios.
+
+### Q9. Can we move the primary private IP from one ENI to another?
+
+**Answer:**
+
+The primary private IPv4 address of an ENI cannot simply be reassigned as a secondary address on another ENI while it remains assigned.
+
+For an application failover design, a secondary private IP is commonly used because it can be reassigned.
+
+### Q10. An EC2 instance has three private IP addresses. Can all three be used by applications?
+
+**Answer:**
+
+Yes, provided the operating system and application are configured to use them.
+
+AWS assigning an IP to an ENI does not automatically configure every application to listen on that address.
+
+We may need to configure the operating system, routing, and application bindings.
+
+## 5. Public IP and Elastic IP – Scenario-Based Questions
+
+### Q11. An EC2 instance has a private IP but no public IP. Can it access the internet?
+
+**Answer:**
+
+Yes, if the network is configured appropriately.
+
+For outbound IPv4 internet access, the instance can use a NAT Gateway in a public subnet.
+
+Example:
+
+```text
+Private EC2
+    |
+    |
+Private Route Table
+    |
+    |
+NAT Gateway
+    |
+    |
+Internet Gateway
+    |
+    |
+Internet
+```
+
+A public IP is not required on the private EC2 instance for this outbound connectivity pattern.
+
+### Q12. An EC2 instance has a public IP, but SSH is not working. What will you check?
+
+**Answer:**
+
+I would check:
+
+1. EC2 instance is running.
+2. Public IP is assigned.
+3. Subnet route table has a route to the Internet Gateway.
+4. Internet Gateway is attached to the VPC.
+5. Security Group allows inbound TCP port 22 from my source IP.
+6. Network ACL allows the required inbound and outbound traffic.
+7. Operating system firewall allows SSH.
+8. SSH service is running.
+9. Correct username and key pair are used.
+
+### Q13. An EC2 instance has two ENIs. Can both have public IP addresses?
+
+**Answer:**
+
+Public IPv4 addresses can be associated with network interfaces, subject to AWS configuration and service limits.
+
+An Elastic IP can be associated with a private IPv4 address on an ENI.
+
+However, automatic public IPv4 assignment at launch has specific restrictions. For example, you cannot use the auto-assign public IP option when specifying multiple network interfaces during launch.
+
+### Q14. What happens to the public IP after stopping and starting EC2?
+
+**Answer:**
+
+An automatically assigned public IPv4 address is released when an instance is stopped and a new address is normally assigned when it starts again.
+
+An Elastic IP remains associated unless it is explicitly disassociated or released.
+
+### Q15. Can one EC2 instance have multiple Elastic IP addresses?
+
+**Answer:**
+
+Yes, subject to supported ENI configuration and AWS quotas.
+
+Each Elastic IP is associated with a private IPv4 address on a network interface.
+
+### Q16. If an EC2 instance is terminated, will its Elastic IP be deleted automatically?
+
+**Answer:**
+
+No. An Elastic IP can remain allocated to the AWS account after the instance is terminated.
+
+We should release unused Elastic IPs to avoid unnecessary charges.
+
+## 6. Multiple ENI – Real-Time Scenarios
+
+### Q17. You have one EC2 instance with two ENIs. Why would you use two network interfaces?
+
+**Answer:**
+
+Some common use cases are:
+
+1. Separate management and application traffic.
+2. Separate internal and external network connectivity.
+3. Network appliances such as firewalls.
+4. Applications requiring different security group configurations.
+5. Specialized routing and network isolation requirements.
+
+Example:
+
+```text
+                  EC2 Instance
+                       |
+             ---------------------
+             |                   |
+          ENI 0                ENI 1
+             |                   |
+        Application          Management
+          Network              Network
+             |                   |
+       10.0.1.10             10.0.2.10
+```
+
+### Q18. Can two ENIs attached to the same EC2 instance belong to different subnets?
+
+**Answer:**
+
+Yes, provided both subnets belong to the same Availability Zone and the instance type supports multiple ENIs.
+
+Each ENI belongs to a specific subnet.
+
+### Q19. Can we attach an ENI from Availability Zone A to an EC2 instance in Availability Zone B?
+
+**Answer:**
+
+No.
+
+An ENI can only be attached to an EC2 instance in the same Availability Zone.
+
+### Q20. An EC2 instance has two ENIs. One is working, but the other is not communicating. What will you troubleshoot?
+
+**Answer:**
+
+I would check:
+
+1. Whether the second ENI is attached.
+2. Whether its status is correct.
+3. Private IP address assignment.
+4. Security group rules associated with the second ENI.
+5. Subnet route table.
+6. Network ACL.
+7. Operating system network interface configuration.
+8. Route table inside the operating system.
+9. Source/destination check if traffic forwarding is required.
+
+## 7. Secondary IP Address – Scenario-Based Questions
+
+### Q21. Why do we assign multiple private IP addresses to one EC2 instance?
+
+**Answer:**
+
+Some common use cases:
+
+- Hosting multiple websites.
+- Running multiple network services.
+- Network appliance configurations.
+- Failover using a movable secondary IP.
+- Applications that need different IP bindings.
+
+### Q22. An EC2 instance has a secondary private IP of 10.0.1.20. The server fails. How can you maintain the same IP on another server?
+
+**Answer:**
+
+A possible failover process:
+
+1. Launch or identify a replacement EC2 instance.
+2. Ensure it is in the same Availability Zone.
+3. Make the secondary private IP available for reassignment.
+4. Assign that IP to the replacement instance's ENI.
+5. Configure the operating system and application.
+6. Verify connectivity.
+
+This can help maintain a stable private endpoint.
+
+### Q23. Can we assign a secondary IP while an EC2 instance is running?
+
+**Answer:**
+
+Yes. Secondary private IPv4 addresses can be assigned to or unassigned from an ENI attached to a running instance, subject to supported configurations.
+
+The operating system may also need network configuration changes.
+
+## 8. Security Group and Network Interface Scenarios
+
+### Q24. Are Security Groups attached to an IP address or an ENI?
+
+**Answer:**
+
+Security Groups are associated with network interfaces, not individual IP addresses.
+
+Therefore, multiple IP addresses on the same ENI are subject to that ENI's security group rules.
+
+### Q25. An EC2 instance has two ENIs with different Security Groups. How does traffic work?
+
+**Answer:**
+
+Each ENI is evaluated using its associated Security Groups.
+
+Example:
+
+```text
+ENI 0:
+    Private IP: 10.0.1.10
+    Security Group: SG-Web
+
+ENI 1:
+    Private IP: 10.0.2.10
+    Security Group: SG-Management
+```
+
+Traffic entering through ENI 0 is evaluated against SG-Web.
+
+Traffic entering through ENI 1 is evaluated against SG-Management.
+
+### Q26. What is the difference between Security Group and NACL?
+
+**Answer:**
+
+| Feature | Security Group | Network ACL |
+|---|---|---|
+| Level | ENI | Subnet |
+| Type | Stateful | Stateless |
+| Rules | Allow rules | Allow and deny rules |
+| Return traffic | Automatically allowed for tracked connections | Must be explicitly allowed |
+| Rule evaluation | All applicable rules are considered | Rules evaluated in order |
+
+### Q27. What happens if Security Group allows SSH but NACL blocks SSH?
+
+**Answer:**
+
+SSH connectivity will fail because both the Security Group and NACL must allow the required traffic.
+
+## 9. Source/Destination Check – Important Interview Questions
+
+### Q28. What is Source/Destination Check in EC2?
+
+**Answer:**
+
+By default, EC2 instances perform source/destination checking.
+
+This means the instance should send or receive traffic only when it is the source or destination of that traffic.
+
+If the instance acts as a router, NAT device, or firewall, this check may need to be disabled.
+
+### Q29. You configure an EC2 instance as a NAT appliance, but traffic forwarding is not working. What will you check?
+
+**Answer:**
+
+I would check:
+
+1. Disable source/destination check on the NAT instance's ENI.
+2. Enable IP forwarding in the operating system.
+3. Configure appropriate routes.
+4. Configure NAT rules.
+5. Check Security Groups.
+6. Check NACL rules.
+7. Verify return traffic routing.
+
+### Q30. Is source/destination check disabled by default?
+
+**Answer:**
+
+No. It is enabled by default.
+
+For network appliances that forward traffic, it may need to be disabled.
+
+## 10. IPv6 – Interview Questions
+
+### Q31. Can an EC2 instance have both IPv4 and IPv6 addresses?
+
+**Answer:**
+
+Yes.
+
+An EC2 instance can operate in a dual-stack VPC and subnet, where it has IPv4 and IPv6 addressing.
+
+### Q32. Can IPv6 addresses be reassigned from one ENI to another?
+
+**Answer:**
+
+An IPv6 address cannot be reassigned directly while it is assigned to another ENI.
+
+First unassign it from the original ENI, then assign it to the destination ENI if supported.
+
+### Q33. Does IPv6 require an Internet Gateway?
+
+**Answer:**
+
+For internet-routable IPv6 connectivity through a VPC, an appropriate route to an Internet Gateway is commonly used.
+
+Unlike IPv4 public IP addressing, IPv6 addresses are not translated through the standard IPv4 public/private NAT mapping.
+
+Security Groups and NACLs must also allow the required traffic.
+
+## 11. AWS CLI Commands – Practical Commands
+
+### 1. List Network Interfaces
+
+```bash
+aws ec2 describe-network-interfaces
+```
+
+### 2. Get ENI Details for an Instance
+
+```bash
+aws ec2 describe-network-interfaces \
+  --filters Name=attachment.instance-id,Values=i-xxxxxxxxxxxx
+```
+
+### 3. Create a Network Interface
+
+```bash
+aws ec2 create-network-interface \
+  --subnet-id subnet-xxxxxxxx \
+  --description "Application Secondary ENI"
+```
+
+### 4. Attach a Network Interface
+
+```bash
+aws ec2 attach-network-interface \
+  --network-interface-id eni-xxxxxxxx \
+  --instance-id i-xxxxxxxxxxxx \
+  --device-index 1
+```
+
+### 5. Detach a Network Interface
+
+```bash
+aws ec2 detach-network-interface \
+  --attachment-id eni-attach-xxxxxxxx
+```
+
+### 6. Assign a Secondary Private IP
+
+```bash
+aws ec2 assign-private-ip-addresses \
+  --network-interface-id eni-xxxxxxxx \
+  --private-ip-addresses 10.0.1.20
+```
+
+### 7. Unassign a Secondary Private IP
+
+```bash
+aws ec2 unassign-private-ip-addresses \
+  --network-interface-id eni-xxxxxxxx \
+  --private-ip-addresses 10.0.1.20
+```
+
+### 8. Disable Source/Destination Check
+
+```bash
+aws ec2 modify-network-interface-attribute \
+  --network-interface-id eni-xxxxxxxx \
+  --no-source-dest-check
+```
+
+### 9. Check Instance Type Network Limits
+
+```bash
+aws ec2 describe-instance-types \
+  --instance-types t3.medium \
+  --query 'InstanceTypes[].NetworkInfo'
+```
+
+### 10. Check EC2 Instance IP Information
+
+```bash
+aws ec2 describe-instances \
+  --instance-ids i-xxxxxxxxxxxx \
+  --query 'Reservations[].Instances[].{
+    InstanceId:InstanceId,
+    PrivateIP:PrivateIpAddress,
+    PublicIP:PublicIpAddress,
+    NetworkInterfaces:NetworkInterfaces
+  }'
+```
+
+## 12. Troubleshooting Scenarios
+
+### Scenario 1: EC2 has a private IP but cannot access the internet.
+
+**Possible causes:**
+
+- No NAT Gateway or NAT instance for private subnet outbound IPv4 access.
+- Incorrect route table.
+- NAT Gateway is unavailable.
+- Security Group outbound rules block traffic.
+- NACL blocks traffic.
+- DNS configuration issue.
+
+### Scenario 2: EC2 has a public IP but cannot access the internet.
+
+**Possible causes:**
+
+- Internet Gateway not attached.
+- Route table missing `0.0.0.0/0` to the Internet Gateway.
+- Security Group outbound restrictions.
+- NACL restrictions.
+- Operating system firewall.
+- Incorrect DNS settings.
+
+### Scenario 3: EC2 has multiple IPs, but an application listens only on one IP.
+
+**Possible causes:**
+
+- Application is bound to a specific IP.
+- Operating system interface configuration is incomplete.
+- Application configuration does not include the secondary IP.
+
+**Solution:**
+
+Verify the application listening address and operating system network configuration.
+
+Linux:
+
+```bash
+ip addr show
+```
+
+```bash
+ss -tulnp
+```
+
+Windows:
+
+```powershell
+ipconfig /all
+```
+
+```powershell
+netstat -ano
+```
+
+### Scenario 4: You attached a second ENI, but traffic is going through the wrong interface.
+
+**Possible causes:**
+
+- Incorrect route table inside the operating system.
+- Default gateway configuration.
+- Policy-based routing requirements.
+- Asymmetric routing.
+
+**Solution:**
+
+Check routing configuration and source-based routing requirements.
+
+Linux:
+
+```bash
+ip route
+```
+
+```bash
+ip rule
+```
+
+### Scenario 5: An EC2 instance cannot communicate with another EC2 instance in the same VPC.
+
+**Troubleshooting:**
+
+1. Verify private IP addresses.
+2. Check Security Groups.
+3. Check NACLs.
+4. Check subnet route tables.
+5. Check VPC CIDR overlap.
+6. Check operating system firewall.
+7. Check application listening ports.
+8. Review VPC Flow Logs.
+
+## 13. Real-Time Architecture Scenarios
+
+### Scenario A: Separate Application and Management Traffic
+
+**Requirement:** Application traffic and administrator access must use separate network interfaces.
+
+```text
+                  EC2 Application Server
+                           |
+                 ---------------------
+                 |                   |
+               ENI 0               ENI 1
+                 |                   |
+          Application Network   Management Network
+                 |                   |
+           10.0.1.10             10.0.2.10
+```
+
+**Interview Answer:**
+
+I would configure two ENIs in suitable subnets in the same Availability Zone.
+
+I would apply separate Security Groups and configure operating system routing carefully to prevent asymmetric routing.
+
+### Scenario B: Application Failover Using Secondary IP
+
+**Requirement:** If the primary application server fails, another server should take over the same private IP.
+
+```text
+              Application Clients
+                       |
+                       |
+                10.0.1.50
+                       |
+                Secondary IP
+                       |
+                ----------------
+                |              |
+             Server A       Server B
+              Active         Standby
+```
+
+**Interview Answer:**
+
+I would configure a secondary private IPv4 address and design a failover process to reassign it to the standby instance.
+
+The failover process must also handle application health, ENI configuration, and routing.
+
+### Scenario C: NAT Instance
+
+**Requirement:** Private EC2 instances need outbound internet connectivity.
+
+```text
+Private EC2
+     |
+     |
+Private Route Table
+     |
+     |
+NAT Instance
+     |
+     |
+Internet Gateway
+     |
+     |
+Internet
+```
+
+**Interview Answer:**
+
+I would configure the NAT instance with appropriate routing, IP forwarding, and NAT rules.
+
+I would disable source/destination checking on its network interface and verify the security rules.
+
+For most production environments, I would evaluate AWS NAT Gateway as the managed alternative.
+
+## 14. Important Numbers and Configuration Rules
+
+| Question | Correct understanding |
+|---|---|
+| Maximum ENIs per EC2? | Depends on instance type |
+| Maximum private IPv4 addresses per ENI? | Depends on instance type |
+| Maximum IPv6 addresses per ENI? | Depends on instance type |
+| Can primary ENI be detached? | No |
+| Can secondary ENI be detached? | Yes, subject to conditions |
+| Can ENI move between AZs? | No |
+| Can secondary private IPv4 be reassigned? | Yes |
+| Can private IPv4 remain after stop/start? | Yes |
+| Are Security Groups attached to individual IPs? | No, they are associated with ENIs |
+| Can an ENI have multiple private IPs? | Yes |
+| Can an ENI have multiple IPv6 addresses? | Yes, subject to limits |
+| Can a secondary ENI have a different Security Group? | Yes |
+| Is source/destination check enabled by default? | Yes |
+
+## 15. 60-Second Interview Answer
+
+**Question: Explain ENI and how many IP addresses an EC2 instance can have.**
+
+**Answer:**
+
+"An ENI, or Elastic Network Interface, is a virtual network card attached to an EC2 instance.
+
+Every EC2 instance has a primary network interface, and depending on the instance type, we can attach additional secondary network interfaces.
+
+Each ENI can have a primary private IP address and multiple secondary private IP addresses. We can also configure public IPv4 addresses, Elastic IP associations, IPv6 addresses, and Security Groups.
+
+The maximum number of ENIs and IP addresses depends on the EC2 instance type.
+
+In real-time environments, we use multiple ENIs to separate application and management traffic, configure network appliances, or support specific network architectures.
+
+For high availability, we can also reassign a secondary private IP address or move a secondary ENI to a replacement instance in the same Availability Zone.
+
+I would always verify the instance type network limits, Security Groups, route tables, NACLs, and operating system routing before implementing such configurations."
+
+## 16. Quick Revision – Must Remember
+
+1. ENI = Virtual network card.
+2. Every EC2 instance has a primary ENI.
+3. Primary ENI cannot be detached.
+4. Secondary ENIs can be detached and attached to other instances subject to conditions.
+5. ENI attachment must be within the same Availability Zone.
+6. One ENI can have multiple private IPv4 addresses.
+7. Secondary private IPv4 addresses can be reassigned.
+8. Security Groups are attached to ENIs.
+9. Source/destination check is enabled by default.
+10. NAT instances generally require source/destination check to be disabled.
+11. Private IPv4 addresses persist through stop/start.
+12. Automatic public IPv4 addresses can change after stop/start.
+13. Elastic IPs are static public IPv4 addresses.
+14. Maximum ENI and IP counts depend on instance type.
+15. Always check route tables, Security Groups, NACLs, and OS routing during troubleshooting.
+
+
+**Interview Preparation Tip:** Focus especially on ENI, primary and secondary private IPs, multiple ENIs, Elastic IP association, source/destination check, Security Groups, and troubleshooting. These concepts are frequently connected in real-world AWS infrastructure scenarios.
+
+##############
+# EBS Related
+# AWS EBS and EBS Snapshots – Scenario-Based Interview Questions and Answers
+
+## 1. Important EBS Concepts
+
+| Term | Explanation |
+|---|---|
+| EBS | Elastic Block Store – persistent block storage for EC2 |
+| EBS Volume | Virtual disk that can be attached to an EC2 instance |
+| Root Volume | Volume containing the operating system |
+| Data Volume | Additional volume used for application data |
+| Snapshot | Point-in-time backup of an EBS volume |
+| gp3 | General-purpose SSD volume |
+| gp2 | Previous-generation general-purpose SSD volume |
+| io2 | Provisioned IOPS SSD volume |
+| st1 | Throughput-optimized HDD |
+| sc1 | Cold HDD |
+| IOPS | Input/output operations per second |
+| Throughput | Amount of data transferred per second |
+| Multi-Attach | Allows supported io1/io2 volumes to attach to multiple instances in the same AZ |
+| Fast Snapshot Restore | Helps volumes created from snapshots achieve full provisioned performance immediately |
+
+## 2. EBS Volume – Scenario-Based Interview Questions
+
+### Q1. Your EC2 instance is running out of disk space. How will you increase the EBS volume size?
+
+**Answer:**
+
+I would follow these steps:
+
+1. Open the AWS EC2 console.
+2. Navigate to Volumes under Elastic Block Store.
+3. Select the required EBS volume.
+4. Choose Modify Volume.
+5. Increase the volume size.
+6. Wait for the modification to complete.
+7. Log in to the EC2 instance.
+8. Extend the partition and filesystem.
+9. Verify the new disk size.
+
+**Example:**
+
+```text
+Before:
+EBS Volume = 50 GiB
+
+After:
+EBS Volume = 100 GiB
+```
+
+Linux commands:
+
+```bash
+lsblk
+df -h
+```
+
+For a typical Linux partition:
+
+```bash
+sudo growpart /dev/nvme0n1 1
+```
+
+For an ext4 filesystem:
+
+```bash
+sudo resize2fs /dev/nvme0n1p1
+```
+
+For an XFS filesystem:
+
+```bash
+sudo xfs_growfs /
+```
+
+**Important:** Device names and partition numbers depend on the operating system and disk configuration. Check them before executing commands.
+
+EBS supports increasing volume size without detaching the volume in supported configurations. However, increasing the AWS volume size alone does not automatically extend the filesystem.
+
+### Q2. You increased an EBS volume from 50 GiB to 100 GiB, but Linux still shows 50 GiB. What will you do?
+
+**Answer:**
+
+This happens because AWS has increased the block device size, but the partition or filesystem has not been extended.
+
+I would check:
+
+```bash
+lsblk
+df -h
+```
+
+Then extend the partition:
+
+```bash
+sudo growpart /dev/nvme0n1 1
+```
+
+Extend the filesystem according to its type.
+
+For ext4:
+
+```bash
+sudo resize2fs /dev/nvme0n1p1
+```
+
+For XFS:
+
+```bash
+sudo xfs_growfs /
+```
+
+Finally:
+
+```bash
+df -h
+```
+
+### Q3. Can we reduce an EBS volume size from 100 GiB to 50 GiB?
+
+**Answer:**
+
+No. EBS does not support directly reducing the size of an existing volume.
+
+Possible approach:
+
+1. Take a snapshot of the existing volume.
+2. Create a new smaller EBS volume, if the amount of data fits.
+3. Attach the new volume to an EC2 instance.
+4. Create the required filesystem.
+5. Copy the data.
+6. Verify the data.
+7. Update application mount points.
+8. Replace the old volume after validation.
+
+### Q4. Can we detach an EBS volume from a running EC2 instance?
+
+**Answer:**
+
+Yes, a non-root EBS data volume can generally be detached from a running instance.
+
+Before detaching:
+
+1. Stop application writes.
+2. Unmount the filesystem.
+3. Flush pending writes.
+4. Detach the volume from AWS.
+
+Example Linux commands:
+
+```bash
+sudo sync
+sudo umount /data
+```
+
+Then detach the volume through the AWS console or CLI.
+
+**Important:** For root volumes, the instance generally needs to be stopped before detaching.
+
+### Q5. An EC2 instance is terminated. Will the attached EBS volumes be deleted?
+
+**Answer:**
+
+It depends on the `DeleteOnTermination` setting.
+
+Typical defaults:
+
+- Root volume: commonly `true`.
+- Additional data volumes: commonly `false`.
+
+However, the actual setting must be verified.
+
+If `DeleteOnTermination` is false, the EBS volume can remain after EC2 termination.
+
+This is useful when application data must be retained independently of the instance.
+
+### Q6. Your EC2 instance is not responding, but you need its data. What will you do?
+
+**Answer:**
+
+I would:
+
+1. Identify the affected EBS volume.
+2. Check whether the volume is healthy and available for recovery.
+3. Take a snapshot if appropriate.
+4. Create a new EBS volume from the snapshot.
+5. Ensure the new volume is in the same AZ as the recovery instance.
+6. Attach it to a recovery EC2 instance.
+7. Mount the filesystem.
+8. Verify and recover the data.
+
+This approach helps recover data without relying on the original EC2 operating system.
+
+### Q7. Can an EBS volume be attached to an EC2 instance in another Availability Zone?
+
+**Answer:**
+
+Normally, no. Standard EBS volumes are AZ-specific.
+
+For example:
+
+```text
+Volume: us-east-1a
+EC2:    us-east-1b
+```
+
+This volume cannot be directly attached to that instance.
+
+**Solution:**
+
+1. Take a snapshot of the volume.
+2. Create a new volume from that snapshot.
+3. Select the required Availability Zone.
+4. Attach the new volume to the target EC2 instance.
+
+### Q8. Your EC2 instance has two EBS volumes. How will you identify which volume is consuming more space?
+
+**Answer:**
+
+Linux commands:
+
+```bash
+lsblk
+df -h
+du -sh /var/*
+```
+
+To identify large files:
+
+```bash
+sudo du -ah /var | sort -rh | head -20
+```
+
+I would also check CloudWatch volume metrics and application logs.
+
+**Important:** EBS volume utilization and filesystem utilization are different measurements.
+
+## 3. EBS Volume Performance – Scenario-Based Questions
+
+### Q9. Your application is slow because disk I/O is high. How will you troubleshoot?
+
+**Answer:**
+
+I would check:
+
+1. EBS volume type.
+2. Provisioned IOPS.
+3. Throughput configuration.
+4. Volume queue length.
+5. Read/write latency.
+6. EC2 instance EBS bandwidth limits.
+7. Application disk activity.
+
+Linux commands:
+
+```bash
+iostat -xz 5
+```
+
+```bash
+iotop
+```
+
+```bash
+df -h
+```
+
+CloudWatch metrics to monitor:
+
+- VolumeReadOps
+- VolumeWriteOps
+- VolumeReadBytes
+- VolumeWriteBytes
+- VolumeQueueLength
+- VolumeReadLatency
+- VolumeWriteLatency
+- BurstBalance, where applicable
+
+**Solution:**
+
+Depending on the bottleneck, I would consider moving from gp2 to gp3, increasing IOPS or throughput, or using io2 for workloads requiring higher sustained I/O performance.
+
+### Q10. What is the difference between gp2 and gp3?
+
+**Answer:**
+
+Both are general-purpose SSD EBS volume types.
+
+| Feature | gp2 | gp3 |
+|---|---|---|
+| Performance model | Performance tied to volume size and burst credits | IOPS and throughput configurable independently of volume size |
+| Baseline IOPS | Depends on volume size | Baseline included with the volume |
+| Additional IOPS | Depends on volume size and burst behavior | Can be provisioned separately |
+| Cost optimization | Older general-purpose option | Often more cost-effective |
+| Recommended use | Existing workloads | Many general-purpose workloads |
+
+### Q11. Your EBS volume shows low BurstBalance. What does this mean?
+
+**Answer:**
+
+BurstBalance is relevant to burst-credit-based EBS performance, such as gp2 and certain HDD volumes.
+
+A low balance means the volume has consumed much of its available burst capacity.
+
+This may affect performance.
+
+Possible solutions:
+
+- Increase volume size where appropriate.
+- Move from gp2 to gp3.
+- Select a suitable provisioned IOPS volume.
+- Review the workload's I/O pattern.
+
+### Q12. What is the difference between IOPS and throughput?
+
+**Answer:**
+
+- IOPS measures the number of input/output operations performed per second.
+- Throughput measures the amount of data transferred per second.
+
+Example:
+
+```text
+IOPS:
+10,000 operations per second
+
+Throughput:
+500 MiB per second
+```
+
+A database workload may require high IOPS, while a large sequential file-processing workload may require high throughput.
+
+### Q13. Your database requires consistently high disk performance. Which EBS volume would you select?
+
+**Answer:**
+
+I would evaluate io2 Provisioned IOPS SSD for a database that requires consistently high IOPS and low latency.
+
+I would consider:
+
+- Required IOPS.
+- Throughput.
+- Latency.
+- Durability requirements.
+- EC2 instance EBS bandwidth.
+- Cost.
+
+The final selection depends on actual workload performance requirements.
+
+## 4. EBS Snapshot – Scenario-Based Interview Questions
+
+### Q14. What is an EBS snapshot?
+
+**Answer:**
+
+An EBS snapshot is a point-in-time backup of an EBS volume.
+
+It is useful for:
+
+- Data backup.
+- Disaster recovery.
+- Restoring deleted data.
+- Creating new volumes.
+- Migrating data across Availability Zones.
+- Copying data across AWS Regions.
+
+Snapshots are stored in AWS-managed infrastructure backed by Amazon S3. They cannot be accessed as ordinary customer S3 objects through the S3 console.
+
+### Q15. You have a 100 GiB EBS volume. You take a snapshot. Then you modify 20 GiB of data and take another snapshot. How does AWS store the snapshots?
+
+**Answer:**
+
+EBS snapshots are incremental.
+
+Example:
+
+```text
+Volume Size = 100 GiB
+
+First Snapshot:
+    Initial snapshot
+
+Modify 20 GiB of data
+
+Second Snapshot:
+    Stores changed blocks since the previous snapshot
+```
+
+The first snapshot captures the initial volume data. The next snapshot stores only changed and newly written blocks.
+
+This avoids storing duplicate blocks unnecessarily.
+
+### Q16. If we delete the first snapshot, will the second snapshot become unusable?
+
+**Answer:**
+
+No.
+
+AWS manages snapshot dependencies.
+
+Deleting an earlier snapshot does not make a later active snapshot unusable. AWS preserves the blocks required by the remaining snapshots.
+
+Also, deleting one snapshot does not necessarily reduce snapshot storage costs immediately.
+
+### Q17. Can we take an EBS snapshot while the EC2 instance is running?
+
+**Answer:**
+
+Yes.
+
+AWS allows snapshot creation while an EBS volume is attached to a running EC2 instance.
+
+However, snapshot creation is asynchronous.
+
+For better consistency:
+
+1. Pause application writes where possible.
+2. Flush pending writes.
+3. For databases, use database-aware backup or quiescing procedures.
+4. Create the snapshot.
+5. Resume normal writes once the snapshot has entered the pending state, if following the recommended quiescing workflow.
+
+For root volumes, AWS recommends stopping the instance before creating the snapshot when possible.
+
+### Q18. Your application is a database server. Can you directly take a snapshot without stopping the application?
+
+**Answer:**
+
+A snapshot can be created while the database is running, but it may only be crash-consistent rather than application-consistent.
+
+I would prefer:
+
+1. Use database-native backup tools or supported quiescing procedures.
+2. Flush database writes.
+3. Create the snapshot.
+4. Resume normal application activity.
+
+For applications using multiple EBS volumes, I would consider multi-volume snapshots to capture the volumes together.
+
+### Q19. Can we create an EBS volume from a snapshot?
+
+**Answer:**
+
+Yes.
+
+Steps:
+
+1. Navigate to EC2 Snapshots.
+2. Select the required snapshot.
+3. Choose Create Volume from Snapshot.
+4. Select the required volume type.
+5. Select the volume size.
+6. Select the target Availability Zone.
+7. Create the volume.
+8. Attach it to the EC2 instance.
+9. Mount and verify the filesystem.
+
+The new volume initially represents the data captured in the snapshot.
+
+### Q20. Your production EC2 instance has corrupted data. How will you restore it using a snapshot?
+
+**Answer:**
+
+I would:
+
+1. Identify the most recent known-good snapshot.
+2. Verify the snapshot status is completed.
+3. Create a new EBS volume from that snapshot.
+4. Select the same Availability Zone as the recovery instance.
+5. Attach the volume to a recovery instance.
+6. Mount the filesystem.
+7. Verify the recovered files.
+8. Replace or restore the production data.
+9. Validate the application.
+
+If the root volume is corrupted, I can create a replacement root volume from a suitable snapshot and use an appropriate root-volume recovery procedure.
+
+### Q21. Can we restore an EBS snapshot into another Availability Zone?
+
+**Answer:**
+
+Yes.
+
+A snapshot can be used to create a new EBS volume in another Availability Zone within the same Region.
+
+Example:
+
+```text
+Original Volume:
+us-east-1a
+
+Snapshot:
+us-east-1
+
+New Volume:
+us-east-1b
+```
+
+This is useful for Availability Zone migration and recovery.
+
+### Q22. Can we copy an EBS snapshot to another AWS Region?
+
+**Answer:**
+
+Yes.
+
+Snapshot copying across Regions is supported.
+
+Use cases:
+
+- Disaster recovery.
+- Geographic backup.
+- Regional migration.
+- Business continuity.
+
+After copying the snapshot to the destination Region, create a new EBS volume in the required Availability Zone.
+
+### Q23. Can we share an EBS snapshot with another AWS account?
+
+**Answer:**
+
+Yes.
+
+We can modify snapshot permissions to share a snapshot with another AWS account.
+
+For encrypted snapshots, we must also ensure that the receiving account has the necessary permissions to use the associated KMS key.
+
+The receiving account can copy the shared snapshot and create a volume from its own copy, subject to encryption and permission requirements.
+
+### Q24. What happens if an EBS snapshot is still in pending state?
+
+**Answer:**
+
+It means the snapshot creation process is still in progress.
+
+AWS creates the snapshot asynchronously and transfers the required data.
+
+We can monitor its status:
+
+```bash
+aws ec2 describe-snapshots \
+  --snapshot-ids snap-xxxxxxxx
+```
+
+Possible statuses include:
+
+- pending
+- completed
+- error
+
+For recovery operations, I would normally wait until the snapshot reaches `completed`.
+
+## 5. EBS Encryption – Scenario-Based Questions
+
+### Q25. Your EBS volume is unencrypted. Can you convert it into an encrypted volume?
+
+**Answer:**
+
+Yes, but we generally use a snapshot-and-copy workflow.
+
+Steps:
+
+1. Create a snapshot of the unencrypted volume.
+2. Copy the snapshot and enable encryption.
+3. Select the required AWS KMS key.
+4. Wait for the encrypted snapshot copy to complete.
+5. Create a new EBS volume from the encrypted snapshot.
+6. Attach the new volume to the EC2 instance.
+7. Verify application and data access.
+
+### Q26. If you create a snapshot from an encrypted EBS volume, will the snapshot also be encrypted?
+
+**Answer:**
+
+Yes.
+
+A snapshot created from an encrypted volume is automatically encrypted using the same KMS key as the source volume.
+
+### Q27. Can we create an encrypted EBS volume from an unencrypted snapshot?
+
+**Answer:**
+
+Yes.
+
+We can create an encrypted copy of the unencrypted snapshot and then create an encrypted EBS volume from that copy.
+
+### Q28. Your encrypted EBS volume is not accessible after moving it to another AWS account. What could be the reason?
+
+**Answer:**
+
+A possible reason is that the receiving account does not have permission to use the KMS key.
+
+I would check:
+
+1. Snapshot sharing permissions.
+2. KMS key policy.
+3. IAM permissions.
+4. Whether the snapshot is encrypted with a customer-managed key.
+5. Whether the receiving account has copied the shared snapshot using an accessible KMS key.
+
+## 6. Disaster Recovery and Backup Scenarios
+
+### Q29. Your company wants daily EBS backups. How will you automate them?
+
+**Answer:**
+
+I would use Amazon Data Lifecycle Manager (DLM) or AWS Backup.
+
+Example backup policy:
+
+```text
+Backup Schedule:
+    Daily
+
+Retention:
+    7 days
+
+Weekly:
+    4 weeks
+
+Monthly:
+    12 months
+```
+
+The exact retention policy depends on business requirements.
+
+Benefits:
+
+- Automated snapshot creation.
+- Retention management.
+- Reduced manual work.
+- Consistent backup policies.
+- Better recovery planning.
+
+### Q30. Your company wants disaster recovery in another AWS Region. What will you do?
+
+**Answer:**
+
+I would design a cross-Region backup strategy.
+
+Steps:
+
+1. Create regular EBS snapshots.
+2. Copy snapshots to the DR Region.
+3. Ensure encryption and KMS permissions are configured.
+4. Define the target EC2 instance configuration.
+5. During disaster recovery, create EBS volumes from the copied snapshots.
+6. Launch or recover EC2 instances.
+7. Attach and mount volumes.
+8. Validate application services.
+9. Redirect traffic using the DR networking and DNS strategy.
+
+### Q31. How will you recover from accidental deletion of an EBS snapshot?
+
+**Answer:**
+
+I would first check whether the snapshot is protected by:
+
+- EBS Snapshot Recycle Bin.
+- Snapshot Lock.
+- A separate retained backup copy.
+- AWS Backup recovery points.
+
+If the snapshot is protected by Recycle Bin and still within its retention period, it may be recoverable.
+
+If no retained copy or protection exists, the deleted snapshot may not be recoverable.
+
+### Q32. Your company needs to retain snapshots for several years. How can you reduce costs?
+
+**Answer:**
+
+I would consider:
+
+1. EBS Snapshot Archive for snapshots that are rarely accessed and suitable for long-term retention.
+2. Retention policies through DLM or AWS Backup.
+3. Removal of unnecessary recovery points.
+4. Reviewing snapshot storage usage.
+5. Using appropriate backup retention based on compliance requirements.
+
+Archived snapshots require restoration to the standard tier before creating an EBS volume.
+
+## 7. Real-Time Production Scenarios
+
+### Scenario A: Production Server Disk Is Full
+
+**Requirement:**
+
+An application server has a 50 GiB EBS volume. The filesystem is 95% full.
+
+**Solution:**
+
+1. Check disk usage using `df -h`.
+2. Identify large files and directories.
+3. Review application logs.
+4. Check whether disk expansion is required.
+5. Modify the EBS volume from 50 GiB to 100 GiB.
+6. Extend the partition.
+7. Extend the filesystem.
+8. Verify the new size.
+9. Monitor disk utilization.
+
+### Scenario B: EC2 Instance Terminated Accidentally
+
+**Requirement:**
+
+An EC2 instance was terminated, and the team needs its application data.
+
+**Solution:**
+
+1. Check whether the data volume still exists.
+2. If the volume was deleted, identify the latest available snapshot.
+3. Create a new EBS volume from the snapshot.
+4. Launch a recovery instance in the same AZ.
+5. Attach the restored volume.
+6. Mount the filesystem.
+7. Verify application data.
+8. Recover the application.
+
+### Scenario C: Application Database Is Corrupted
+
+**Requirement:**
+
+The production database files are corrupted, and the team wants to restore the previous state.
+
+**Solution:**
+
+1. Stop or isolate the affected application as appropriate.
+2. Identify the latest valid application-consistent backup.
+3. Restore the database using native database recovery procedures.
+4. If using EBS snapshots, create replacement volumes from the appropriate snapshots.
+5. Attach and mount the volumes.
+6. Verify database integrity.
+7. Start the database.
+8. Validate application connectivity.
+
+### Scenario D: Move an Application Server to Another Availability Zone
+
+**Requirement:**
+
+The application server is running in AZ-A, but the company wants to move it to AZ-B.
+
+**Solution:**
+
+1. Take snapshots of the required EBS volumes.
+2. Create new EBS volumes from those snapshots in AZ-B.
+3. Launch or prepare an EC2 instance in AZ-B.
+4. Attach the new volumes.
+5. Configure mount points.
+6. Validate the application.
+7. Update traffic routing.
+
+### Scenario E: Improve Database Disk Performance
+
+**Requirement:**
+
+The database application is experiencing high disk latency.
+
+**Solution:**
+
+1. Review EBS volume metrics.
+2. Check IOPS and throughput.
+3. Check EC2 instance EBS bandwidth limits.
+4. Identify whether the workload is random or sequential.
+5. Evaluate gp3 or io2.
+6. Modify the volume configuration as appropriate.
+7. Monitor latency after the change.
+
+## 8. Important AWS CLI Commands
+
+### 1. List EBS Volumes
+
+```bash
+aws ec2 describe-volumes
+```
+
+### 2. Create an EBS Volume
+
+```bash
+aws ec2 create-volume \
+  --availability-zone us-east-1a \
+  --size 100 \
+  --volume-type gp3
+```
+
+### 3. Attach an EBS Volume
+
+```bash
+aws ec2 attach-volume \
+  --volume-id vol-xxxxxxxx \
+  --instance-id i-xxxxxxxxxxxx \
+  --device /dev/sdf
+```
+
+### 4. Detach an EBS Volume
+
+```bash
+aws ec2 detach-volume \
+  --volume-id vol-xxxxxxxx
+```
+
+### 5. Modify EBS Volume Size
+
+```bash
+aws ec2 modify-volume \
+  --volume-id vol-xxxxxxxx \
+  --size 200
+```
+
+### 6. Check Volume Modification Status
+
+```bash
+aws ec2 describe-volumes-modifications \
+  --volume-ids vol-xxxxxxxx
+```
+
+### 7. Create a Snapshot
+
+```bash
+aws ec2 create-snapshot \
+  --volume-id vol-xxxxxxxx \
+  --description "Production volume backup"
+```
+
+### 8. List Snapshots
+
+```bash
+aws ec2 describe-snapshots \
+  --owner-ids self
+```
+
+### 9. Create a Volume from a Snapshot
+
+```bash
+aws ec2 create-volume \
+  --snapshot-id snap-xxxxxxxx \
+  --availability-zone us-east-1a \
+  --volume-type gp3
+```
+
+### 10. Copy Snapshot to Another Region
+
+Run this command using the destination Region:
+
+```bash
+aws ec2 copy-snapshot \
+  --source-region us-east-1 \
+  --source-snapshot-id snap-xxxxxxxx \
+  --description "DR Region Snapshot"
+```
+
+### 11. Delete a Snapshot
+
+```bash
+aws ec2 delete-snapshot \
+  --snapshot-id snap-xxxxxxxx
+```
+
+**Important:** Verify the volume, snapshot, Region, and Availability Zone before executing production commands.
+
+## 9. Important Differences – EBS Volume vs Snapshot
+
+| Feature | EBS Volume | EBS Snapshot |
+|---|---|---|
+| Purpose | Active block storage | Point-in-time backup |
+| Attachment | Can attach to EC2 | Cannot attach directly |
+| Storage | EBS storage | AWS-managed snapshot storage |
+| Availability Zone | Specific AZ | Can restore in any AZ in the same Region |
+| Data access | Direct block device access | Restore to a volume before normal access |
+| Performance | Provides configured volume performance | Snapshot restore may require initialization |
+| Backup | Not itself a backup | Used as a backup |
+| Encryption | Can be encrypted | Inherits source volume encryption |
+
+## 10. Important Interview Follow-up Questions
+
+### Q33. Does AWS automatically take EBS backups?
+
+No. AWS does not automatically back up every EBS volume by default.
+
+We must configure snapshots using DLM, AWS Backup, or another backup solution.
+
+### Q34. Are EBS snapshots full or incremental?
+
+The first snapshot is a full baseline snapshot. Subsequent snapshots are incremental and store changed blocks.
+
+### Q35. Does deleting an EBS volume delete its snapshots?
+
+No. EBS volumes and snapshots are separate resources.
+
+Deleting a volume does not automatically delete its snapshots.
+
+### Q36. Can we attach one EBS volume to two EC2 instances?
+
+Normally, a standard EBS volume is attached to one EC2 instance at a time.
+
+However, supported io1/io2 Multi-Attach configurations allow a volume to be attached to multiple Nitro-based EC2 instances in the same Availability Zone.
+
+The application and filesystem must be designed for concurrent access. A normal filesystem must not be mounted for concurrent read/write access without a cluster-aware solution.
+
+### Q37. What is Fast Snapshot Restore?
+
+Fast Snapshot Restore (FSR) helps volumes created from a snapshot achieve full provisioned performance immediately, avoiding the usual first-read initialization performance impact.
+
+It is useful for workloads requiring fast recovery and predictable performance.
+
+### Q38. What is the difference between snapshot and AMI?
+
+| Feature | EBS Snapshot | AMI |
+|---|---|---|
+| Purpose | Backs up an EBS volume | Template used to launch EC2 instances |
+| Contains | Point-in-time volume data | Boot and launch configuration information, including references to snapshots |
+| Use case | Data backup and restore | Instance creation and recovery |
+| Can launch EC2 directly? | No | Yes |
+
+## 11. 60-Second Interview Answer
+
+**Question: Explain EBS and EBS Snapshots with a real-time scenario.**
+
+**Answer:**
+
+"Amazon EBS is persistent block storage used with EC2 instances. We use it for operating systems, application data, databases, and other storage requirements.
+
+For example, if a production server has a 100 GiB EBS volume and disk usage reaches 95%, I first check filesystem utilization and identify what is consuming the space. Then I modify the EBS volume size through AWS and extend the partition and filesystem inside Linux or Windows.
+
+For backup and disaster recovery, we use EBS snapshots. A snapshot is a point-in-time backup, and subsequent snapshots are incremental.
+
+If an EC2 instance or volume fails, I can create a new EBS volume from the latest valid snapshot, attach it to a recovery instance, mount it, and restore the application data.
+
+For production environments, I prefer automated backups using AWS Backup or Data Lifecycle Manager, with appropriate retention, encryption, and cross-Region copies based on the recovery requirements."
+
+## 12. Quick Revision – Must Remember
+
+1. EBS is persistent block storage for EC2.
+2. EBS volumes are AZ-specific.
+3. EBS volumes can be increased without detaching them in supported configurations.
+4. Filesystem expansion is a separate operating system task.
+5. EBS volume size cannot be directly reduced.
+6. Root volume deletion behavior depends on DeleteOnTermination.
+7. Data volumes commonly remain after instance termination, but verify the setting.
+8. Snapshots are point-in-time backups.
+9. First snapshot is a full baseline; subsequent snapshots are incremental.
+10. Snapshots are stored in AWS-managed infrastructure backed by Amazon S3.
+11. Snapshots can be copied across Regions.
+12. Snapshots can be used to create volumes in different AZs.
+13. Encrypted volume snapshots inherit encryption.
+14. EBS backups are not automatically enabled by default.
+15. Use AWS Backup or DLM for automated backup management.
+16. Use FSR when immediate snapshot restore performance is important.
+17. Always validate application consistency before relying on a snapshot for database recovery.
+
+## 13. Official AWS Documentation
+
+- [Amazon EBS Volumes](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html)
+- [EBS Volume Types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html)
+- [Modify an EBS Volume](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html)
+- [Amazon EBS Snapshots](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html)
+- [How EBS Snapshots Work](https://docs.aws.amazon.com/ebs/latest/userguide/how_snapshots_work.html)
+- [Create EBS Snapshots](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html)
+- [Fast Snapshot Restore](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)
+- [Amazon Data Lifecycle Manager](https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html)
+
+---
+
+**Interview Preparation Tip:** Focus especially on disk expansion, filesystem resizing, snapshot creation, incremental snapshots, restore procedures, cross-AZ recovery, encryption, and automated backups. These are practical scenarios commonly encountered in AWS infrastructure operations.
