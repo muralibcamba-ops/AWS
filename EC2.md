@@ -1,129 +1,466 @@
-  1. What is Amazon EC2?
-	   . Amazon EC2 (Elastic Compute Cloud) is a web service that provides resizable compute capacity in the cloud.
-	   . It allows users to launch virtual servers called instances and scale them as needed. 
-	2. What is an instance?
-	   . An instance is a virtual server launched within the Amazon EC2 environment. It includes compute capacity, memory, storage, and networking capabilities. 
-    3. How do you choose the right instance type for your application?
-	   . You should consider factors such as CPU, memory, storage, and network requirements when choosing an instance type.
-	   · AWS provides various instance families optimized for different use cases, such as compute-optimized, memory-optimized, storage-optimized, and GPU instances.
-	   . The major EC2 instance categories are:
-	     General Purpose – Balanced CPU, memory, and networking. Suitable for web servers, application servers, and general workloads. Examples: t3, m7
-         Compute Optimized – Higher CPU performance for compute-intensive workloads such as batch processing, high-performance web servers, and scientific workloads. Examples: c7
-         Memory Optimized – Designed for workloads that require large amounts of RAM, such as databases, in-memory caches, and real-time analytics. Examples: r7, x8
-         Storage Optimized – Designed for workloads requiring high and fast local storage, such as databases, data warehousing, and distributed file systems. Examples: i7, d3
-         Accelerated Computing – Uses GPUs or specialized hardware accelerators for workloads such as machine learning, AI, graphics processing, and scientific computing. Examples: g, p, inf
-	4. What is an Amazon Machine Image (AMI)?
-	    . An AMI is a pre-configured virtual machine image used to create EC2 instances.
-		. It includes the operating system, application software, and any configurations.
-	5. How can you secure your EC2 instances?
-	    . You can secure EC2 instances by using security groups, which act as virtual firewalls, and Network ACLs (Access Control Lists) to control incoming and outgoing traffic.
-		. You can also use IAM roles to control permissions and enable encryption for data at rest and also in transit.
-	6. Explain the difference between a security group and a Network ACL.
-	   Security group:
-	      . Security group is Statefull - A Security Group is stateful because it keeps track of the state of network connections. If an inbound request is allowed by the Security Group, the corresponding return traffic is automatically allowed, regardless of the outbound rule. We don't need to create a separate rule specifically for the response traffic.
-		  . A security group acts as a firewall at the instance level, controlling inbound and outbound traffic.
-	   Network ACL:
-          . Network ACL is stateless because it does not track connection state. Each inbound and outbound traffic flow is evaluated independently against the NACL rules. Therefore, if we allow inbound traffic on a particular port, we also need to make sure the corresponding outbound return traffic is allowed.
-		  . A Network ACL operates at the subnet level and controls traffic entering or leaving a subnet.
-	7. What is an Elastic IP address?
-	    . An Elastic IP address is a static IPv4 address designed for dynamic cloud computing.
-		. It allows you to mask the failure of an instance by quickly remapping the address to another instance in your account.
-	8. How can you scale EC2 instances based on demand?
-	    . You can use Auto Scaling to manage the scaling up or scaling down the EC2 instances.
-		. Auto scaling automatically adjust the number of instances in an Auto Scaling group according to conditions you define, such as CPU utilization or network traffic.
-	9. What is an EC2 instance metadata?
-	    · Instance metadata is data about your instance that you can use to configure or manage the running instance.
-		. It is accessed through a unique URL, usually by making an HTTP request from the instance.
-		. EC2 Instance Metadata is information about an EC2 instance that can be accessed from within the instance through the EC2 (IMDS) Instance Metadata Service. 
-		  It provides information such as instance ID,  AMI ID, instance type, private IP, Availability Zone, network configuration, and IAM role information. It is available through the link-local address 169.254.169.254. AWS provides IMDSv1 and IMDSv2, and IMDSv2 is recommended because it uses a session token for accessing metadata.
-		From inside an EC2 instance:
-		  curl http://169.254.169.254/latest/meta-data/
-		  curl http://169.254.169.254/latest/meta-data/instance-id
-	10. Can you attach an EBS volume to multiple EC2 instances simultaneously?
-	    . No, an EBS volume can only be attached to a single EC2 instance at a time.
-		· EBS volume follows one-to-one mapping.
-		. It can be attached to only EC2 instance at a time.
-	11. What is the difference between on-demand, reserved, and spot instances?
-	    . On-Demand Instances: Pay-as-you-go instances with no upfront commitment.
-		. Reserved Instances: Instances purchased with a 1- or 3-year commitment, offering significant cost savings.
-		. Spot Instances: Instances with variable pricing based on supply and demand, suitable for workloads that can handle interruptions.	    
-    12. How can you move an EC2 instance from one region to another?
-	    . EC2 instances are Region-specific, so we cannot directly move an EC2 instance between Regions. I would create an AMI from the source instance, copy the AMI to the destination Region, and 
-		  launch a new EC2 instance from that AMI. I would then recreate the required VPC/networking components, security groups, IAM role, EBS configuration, and other dependencies in the destination Region. For persistent or frequently changing application data, I would use an appropriate cross-Region replication mechanism. I would also allocate a new Elastic IP and update DNS because Elastic IPs are Region-specific. Finally, I would validate the application in the target Region before switching traffic.
-	13. You have an EC2 application in us-east-1. The application stores files on EBS and uses RDS. You need to migrate it to us-west-2 with minimum downtime. How would you approach it?
-	    . First, I would identify the application dependencies and create the required infrastructure in the target Region. I would create an AMI of the EC2 instance and copy it to us-west-2. For the
-          EBS data, I would use EBS snapshots and copy them to the target Region. For the RDS database, I would use a cross-Region read replica to continuously replicate the database. I would also replicate any S3 data using S3 Cross-Region Replication.
-		. Once the target environment is ready, I would test the application against the replicated data. During the final cutover, I would stop or quiesce application writes, allow the database replica
-          to catch up, promote the RDS replica, start the application in the target Region, and update DNS or the load-balancing layer to direct users to the new environment.
-    14. What is an instance profile, and how is it used?
-	    . An instance profile is a container for an IAM role that you can use to pass role information to an EC2 instance at launch.
-		. It allows the instance to access AWS resources securely.
-    15. Can you change the instance type of a running EC2 instance?
-	    Yes, I can change the instance type of an EC2 instance, but the instance normally needs to be stopped first. I would stop the instance, select "Change instance type," choose the required instance type, and start the instance again. This changes the compute resources such as CPU and memory while the EBS-backed data remains intact.
-    16. Explain the concept of EBS snapshots.
-	    . An EBS snapshot is a point-in-time copy of an EBS volume. 
-		. It can be used to create backups, migrate data between regions, or create new volumes.
-    17. How can you ensure high availability for your EC2 instances?
-	    . We can deploy instances across multiple Availability Zones (AZs) within a region
-		. We can have the instances behind Elastic Load Balancing (ELB) to distribute traffic.
-    18. What is the difference between an instance store and an EBS volume?
-	    Instance Store is temporary, local storage physically attached to the EC2 host. It provides high-performance storage but is ephemeral, so it should be used for temporary data such as cache and scratch space. EBS is persistent network-attached block storage designed for durable data such as operating systems, applications, and databases. EBS volumes can be detached, reattached, resized, and backed up using snapshots, whereas Instance Store cannot be treated as persistent storage.
-    19. What is the role of the UserData property when launching an EC2 instance?
-	    EC2 User Data is a bootstrap script or configuration provided during instance launch. It is commonly used to automate the initial configuration of an EC2 instance, such as installing packages, configuring services, creating directories or users, and deploying or starting an application. On Linux, User Data is commonly processed by cloud-init during the initial boot. It helps eliminate manual configuration and is especially useful when launching instances through automation tools such as Terraform.
-    20. Can you share an AMI with other AWS accounts?
-	    . Yes, you can share an AMI with specific AWS accounts by making it public or by using resource sharing through AWS Organizations.
-	21. What is the default limit on the number of instances you can launch in an AWS region?
-	    . First, I would check the EC2 service quotas for the specific Region and instance family, particularly the On-Demand vCPU quota. I would also check whether there are other constraints 
-		  such as subnet IP availability, EBS quotas, security-group limits, or account-level restrictions. If the required vCPU quota is higher than the current limit, I would request a quota increase through AWS Service Quotas.
-		. EC2 capacity is controlled primarily through service quotas, including On-Demand vCPU quotas, which vary by Region and instance family. Quota increases can be requested through 
-		  AWS Service Quotas
-	22. How can you access your Linux-based EC2 instance if you lose the private key?
-	    . If I lose the private key for a Linux EC2 instance, I cannot simply download the original private key again from AWS. I would need an alternative recovery method. The approach depends on what
-          access mechanisms are already available. For example, I can use AWS Systems Manager Session Manager if the instance is configured with SSM, or I can use an administrative recovery process involving the root EBS volume to replace the SSH authorized key.
-		. You have a production Linux EC2 instance. The administrator accidentally deleted the SSH private key. SSM is not configured. How will you recover access?
-		   I cannot recover the original private key from AWS. Since SSM isn't available, I would use an approved recovery procedure. I would stop the affected EC2 instance, detach its root EBS volume, attach it to a temporary helper EC2 instance, mount the filesystem, and add the public key corresponding to a newly generated private key to the appropriate user's .ssh/authorized_keys. I would then unmount and detach the volume, attach it back to the original instance, start the instance, and test SSH access using the new key. I would also verify ownership and permissions on the .ssh directory and authorized_keys file.
-		 How can you access your Linux-based EC2 instance if you lose the private key?
-		  Any Methods which requires a stop and start of the instance. Be aware of the following:
-		   . If your instance is instance store-backed or has instance store volumes containing data, then the data is lost when you stop the instance. Be sure that you back up any data that 
-		     you want to keep on the instance store volume.
-		   . Stopping and restarting the instance changes the public IP address of your instance. It's a best practice to use an Elastic IP address instead of a public IP address when routing 
-		     external traffic to your instance.
-	23. What is the use of Amazon Machine Images (AMIs) for EC2 instances?
-	    . AMI stands for Amazon Machine Image. It is a template that contains the information required to launch an EC2 instance, including the operating system, applications, configuration, and 
-		  root volume information. We can use an AMI to launch multiple EC2 instances with a consistent configuration.
-		. You have configured an EC2 server with your company's standard packages, monitoring agent, security configuration, and application dependencies. You need to launch 50 identical servers. 
-		   What would you do?
-		   I would create a golden AMI from the properly configured EC2 instance and use that AMI to launch the required instances. For production environments, I could integrate the AMI with an Auto Scaling Group so that new instances are automatically launched from the approved image. This provides consistency and reduces manual configuration.
-	24. Explain the concept of an EC2 instance's root device and block devices.
-	    . The root device is the main storage device used by an instance to boot the operating system.
-		. Block devices are additional storage volumes that can be attached to instances for storing data.
-	25. How does CloudWatch help in monitoring EC2 instances?
-	    .  Amazon CloudWatch is AWS's monitoring and observability service. For EC2, it collects metrics such as CPU utilization, network traffic, and disk operations. We can also use the 
-		   CloudWatch Agent to collect additional OS-level metrics and log files. We can create CloudWatch alarms based on thresholds and send notifications through SNS or trigger automated actions such as Auto Scaling. CloudWatch dashboards can also be used to visualize the health and performance of EC2 infrastructure.
-		. Your EC2 server's CPU suddenly reaches 95%. How would you detect and respond to it?
-		   I would monitor the EC2 instance using CloudWatch metrics, particularly CPUUtilization. I would create a CloudWatch alarm with an appropriate threshold and evaluation period. When the threshold is breached, the alarm can send an SNS notification to the operations team. I would then investigate the instance using OS-level metrics and logs. If the workload is expected and the application is behind an Auto Scaling Group, I could use the CloudWatch alarm as part of a scaling policy to automatically add capacity.
-	26. Can you resize an EBS volume attached to a running EC2 instance?
-	    . Yes. Amazon EBS supports Elastic Volumes, so I can increase the size of an EBS volume while it is attached to a running EC2 instance. After modifying the EBS volume, I must also 
-		  extend the partition and filesystem inside the operating system so that the additional space becomes usable.
-		. Your production EC2 server is running out of disk space. There is no maintenance window available. What would you do?
-		  First, I would verify whether the issue is filesystem capacity, inode exhaustion, or an application-level problem. If the EBS volume needs more capacity, I can use EBS Elastic Volumes to increase the volume size while the EC2 instance remains running. After the AWS-side modification completes, I would extend the partition if required and then grow the filesystem using the appropriate Linux command, such as xfs_growfs for XFS or resize2fs for ext4. Finally, I would verify the available capacity using df -h and monitor the application.
-	27. What is the difference between horizontal and vertical scaling?
-	    . Horizontal scaling involves adding more instances to distribute the load.
-		. Vertical scaling involves increasing the resources (CPU, memory, etc.) of an existing instance.
-	28. How does Amazon CloudWatch Auto Scaling work?
-	    . Auto Scaling can be used to scale up and scale down the EC2 instances.
-		· Amazon CloudWatch Auto Scaling allows you to scale your Amazon EC2 instances based on conditions you define, such as CPU utilization, and ensures that the desired number of instances
-		  are available to handle the load.
-	29. What is the significance of an Elastic Network Interface (ENI)?
-	    . An Elastic Network Interface, or ENI, is a virtual network interface for an EC2 instance. It acts like a virtual network card and contains network information such as private IP addresses,
-          secondary IPs, IPv6 addresses, MAC address, Elastic IP association, security groups, subnet and VPC. ENIs are useful for multiple network interfaces, traffic separation, and failover scenarios because a secondary ENI can be moved between compatible EC2 instances
-		. An EC2 instance can have multiple ENIs, and each ENI can have multiple private IP addresses. The primary ENI has a primary private IP, while additional IPs on an ENI are called secondary
-          private IPs.
-	30. Can you attach an IAM role to an existing EC2 instance?
-	    · Yes, you can attach an IAM role to an existing EC2 instance using the AWS Management Console, CLI or SDKs.
-		. For this, you do not have to stop the instance.
+# AWS EC2 – Interview Questions and Answers
+
+## 1. What is Amazon EC2?
+
+- Amazon EC2 (Elastic Compute Cloud) is a web service that provides resizable compute capacity in the cloud.
+- It allows users to launch virtual servers called instances and scale them as needed.
+
+## 2. What is an EC2 instance?
+
+- An instance is a virtual server launched within the Amazon EC2 environment.
+- It includes compute capacity, memory, storage, and networking capabilities.
+
+## 3. How do you choose the right EC2 instance type for your application?
+
+Consider the following requirements:
+
+- CPU
+- Memory
+- Storage
+- Network performance
+
+AWS provides different instance families for different workloads:
+
+| Instance Category | Purpose | Examples |
+|---|---|---|
+| General Purpose | Balanced CPU, memory, and networking. Suitable for web and application servers. | T3, M7 |
+| Compute Optimized | CPU-intensive workloads such as batch processing and scientific computing. | C7 |
+| Memory Optimized | Databases, in-memory caches, and real-time analytics. | R7, X8 |
+| Storage Optimized | Workloads requiring high-performance local storage. | I7, D3 |
+| Accelerated Computing | Machine learning, AI, graphics processing, and scientific workloads. | G, P, Inf |
+
+## 4. What is an Amazon Machine Image (AMI)?
+
+- An AMI is a preconfigured virtual machine image used to create EC2 instances.
+- It includes the operating system, application software, and required configurations.
+- We can use an AMI to launch multiple EC2 instances with a consistent configuration.
+
+## 5. How can you secure your EC2 instances?
+
+- Use Security Groups to control inbound and outbound traffic.
+- Use Network ACLs to control traffic at the subnet level.
+- Attach IAM roles to provide secure AWS service access.
+- Enable encryption for data at rest and in transit.
+- Apply OS security patches regularly.
+- Restrict SSH/RDP access to trusted source IP addresses.
+- Use AWS Systems Manager for secure instance management.
+
+## 6. Explain the difference between a Security Group and a Network ACL.
+
+**Security Group:**
+
+- A Security Group is stateful because it tracks network connections.
+- If inbound traffic is allowed, the corresponding return traffic is automatically allowed.
+- It acts as a virtual firewall at the network interface level.
+- It supports allow rules only.
+
+**Network ACL:**
+
+- A Network ACL is stateless because it does not track connection state.
+- Inbound and outbound traffic are evaluated independently.
+- If inbound traffic is allowed, the corresponding outbound return traffic must also be allowed.
+- It operates at the subnet level.
+- It supports both allow and deny rules.
+
+## 7. What is an Elastic IP address?
+
+- An Elastic IP is a static public IPv4 address designed for dynamic cloud computing.
+- It can be associated with an EC2 instance or network interface.
+- It allows us to remap the public IP address to another instance when required.
+- Elastic IPs are Region-specific.
+
+## 8. How can you scale EC2 instances based on demand?
+
+- Use Amazon EC2 Auto Scaling to automatically increase or decrease the number of EC2 instances.
+- Configure scaling policies based on metrics such as CPU utilization, network traffic, or application demand.
+- Auto Scaling maintains the desired number of instances in an Auto Scaling Group.
+
+## 9. What is EC2 instance metadata?
+
+- Instance metadata provides information about a running EC2 instance.
+- It can be accessed from inside the instance through the Instance Metadata Service (IMDS).
+- Metadata includes:
+  - Instance ID
+  - AMI ID
+  - Instance type
+  - Private IP address
+  - Availability Zone
+  - Network configuration
+  - IAM role information
+- The metadata service uses the link-local IP address `169.254.169.254`.
+- AWS supports IMDSv1 and IMDSv2. IMDSv2 is recommended because it uses session tokens.
+
+**Example commands:**
+
+```bash
+# Retrieve instance metadata
+curl http://169.254.169.254/latest/meta-data/
+
+# Retrieve instance ID using IMDSv2
+TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+
+curl -H "X-aws-ec2-metadata-token: $TOKEN" \
+  http://169.254.169.254/latest/meta-data/instance-id
+```
+
+## 10. Can you attach an EBS volume to multiple EC2 instances simultaneously?
+
+- Normally, an EBS volume can be attached to only one EC2 instance at a time.
+- However, certain Provisioned IOPS SSD volumes (io1/io2) support EBS Multi-Attach.
+- Multi-Attach allows the same volume to be attached to multiple instances within the same Availability Zone.
+- The application and filesystem must support concurrent access. A cluster-aware filesystem or suitable application-level coordination is required.
+
+## 11. What is the difference between On-Demand, Reserved, and Spot Instances?
+
+**On-Demand Instances:**
+
+- Pay-as-you-go pricing.
+- No long-term commitment.
+- Suitable for workloads with unpredictable demand.
+
+**Reserved Instances:**
+
+- Provide discounted pricing in exchange for a 1-year or 3-year commitment.
+- Suitable for predictable workloads.
+
+**Spot Instances:**
+
+- Use spare AWS EC2 capacity at discounted prices.
+- Can be interrupted by AWS when capacity is needed.
+- Suitable for fault-tolerant workloads such as batch processing and distributed jobs.
+
+## 12. How can you move an EC2 instance from one Region to another?
+
+EC2 instances are Region-specific, so we cannot directly move an instance between Regions.
+
+I would follow these steps:
+
+1. Create an AMI from the source EC2 instance.
+2. Copy the AMI to the destination Region.
+3. Launch a new EC2 instance using the copied AMI.
+4. Recreate the required VPC, subnet, route tables, Security Groups, IAM roles, and other dependencies.
+5. Copy or replicate persistent application data.
+6. Allocate a new Elastic IP if required, because Elastic IPs are Region-specific.
+7. Update DNS records or the load-balancing configuration.
+8. Validate the application in the destination Region before switching production traffic.
+
+## 13. An EC2 application is running in us-east-1. It stores files on EBS and uses RDS. You need to migrate it to us-west-2 with minimum downtime. How would you approach it?
+
+**Approach:**
+
+1. Identify the application dependencies and create the required infrastructure in the target Region.
+2. Create an AMI of the source EC2 instance and copy it to us-west-2.
+3. Create EBS snapshots and copy them to the destination Region.
+4. For the RDS database, configure a suitable cross-Region replication mechanism, such as a cross-Region read replica where supported.
+5. Replicate S3 data using S3 Cross-Region Replication if applicable.
+6. Test the target application using replicated data.
+7. During the final cutover:
+   - Stop or temporarily restrict application writes.
+   - Allow database replication to catch up.
+   - Promote the RDS read replica.
+   - Start the application in the destination Region.
+   - Update DNS or the load-balancing layer to direct traffic to the new environment.
+8. Validate application functionality and monitor the new environment.
+
+## 14. What is an instance profile, and how is it used?
+
+- An instance profile is a container for an IAM role.
+- It allows us to associate an IAM role with an EC2 instance.
+- The EC2 instance can then securely access AWS services without storing access keys on the server.
+
+**Example:** An EC2 instance can use an IAM role to access S3 buckets or Systems Manager.
+
+## 15. Can you change the instance type of a running EC2 instance?
+
+- Yes, but an EBS-backed EC2 instance normally needs to be stopped first.
+- Steps:
+  1. Stop the EC2 instance.
+  2. Select **Change instance type**.
+  3. Choose the required instance type.
+  4. Start the instance again.
+- This changes compute resources such as CPU and memory while retaining the EBS-backed data.
+
+## 16. Explain the concept of EBS snapshots.
+
+- An EBS snapshot is a point-in-time backup of an EBS volume.
+- It can be used to:
+  - Back up data.
+  - Restore an EBS volume.
+  - Create new EBS volumes.
+  - Migrate data between Availability Zones or Regions by copying snapshots.
+- EBS snapshots are stored in AWS-managed storage.
+
+## 17. How can you ensure high availability for EC2 instances?
+
+- Deploy EC2 instances across multiple Availability Zones within a Region.
+- Place instances behind an Elastic Load Balancer.
+- Use an Auto Scaling Group to maintain the desired number of instances.
+- Configure health checks to detect unhealthy instances.
+- Maintain backups and a recovery strategy.
+
+## 18. What is the difference between Instance Store and EBS?
+
+**Instance Store:**
+
+- Temporary, locally attached storage physically connected to the EC2 host.
+- Provides high-performance storage.
+- Ephemeral in nature; data may be lost when the instance is stopped, terminated, or moved to another host.
+- Suitable for cache, temporary files, and scratch data.
+
+**EBS:**
+
+- Persistent, network-attached block storage.
+- Suitable for operating systems, applications, and databases.
+- Volumes can be detached and reattached to compatible instances.
+- Supports resizing and backups through snapshots.
+
+## 19. What is the role of User Data when launching an EC2 instance?
+
+- EC2 User Data is a bootstrap script or configuration provided during instance launch.
+- It automates initial instance configuration.
+- Common use cases include:
+  - Installing packages.
+  - Configuring services.
+  - Creating directories and users.
+  - Deploying applications.
+  - Starting services.
+- On Linux, User Data is commonly processed by cloud-init during the initial boot.
+- It is useful when launching instances through automation tools such as Terraform.
+
+**Example User Data script:**
+
+```bash
+#!/bin/bash
+
+dnf install -y nginx
+systemctl enable nginx
+systemctl start nginx
+```
+
+## 20. Can you share an AMI with other AWS accounts?
+
+Yes. An AMI can be shared with other AWS accounts.
+
+Methods include:
+
+- Granting launch permissions to specific AWS account IDs.
+- Sharing with accounts within an AWS Organization using supported sharing mechanisms.
+- Making an AMI public, when appropriate.
+
+**Important:** For encrypted AMIs, the destination account must also have permission to use the associated KMS key.
+
+## 21. What is the default limit on the number of EC2 instances you can launch in an AWS Region?
+
+- There is no single fixed instance-count limit applicable to every EC2 instance type.
+- I would check EC2 Service Quotas for the specific Region and instance family.
+- Important constraints include:
+  - On-Demand vCPU quotas.
+  - Spot Instance quotas.
+  - Subnet IP address availability.
+  - EBS quotas.
+  - Security Group and network interface limits.
+- If the required quota is higher than the current limit, I would request an increase through AWS Service Quotas.
+
+## 22. How can you access a Linux-based EC2 instance if you lose the private key?
+
+- The original private key cannot be downloaded again from AWS.
+- I would first check whether an alternative access mechanism is available, such as AWS Systems Manager Session Manager.
+- If SSM is not configured, I would follow an approved recovery procedure.
+
+**Scenario:**
+
+You have a production Linux EC2 instance. The administrator accidentally deleted the SSH private key, and SSM is not configured. How will you recover access?
+
+**Recovery procedure:**
+
+1. Generate a new SSH key pair.
+2. Stop the affected EC2 instance.
+3. Detach its root EBS volume.
+4. Attach the volume to a temporary helper EC2 instance.
+5. Mount the filesystem.
+6. Add the public key corresponding to the new private key to the appropriate user's `~/.ssh/authorized_keys` file.
+7. Verify ownership and permissions.
+8. Unmount and detach the volume from the helper instance.
+9. Reattach it to the original instance.
+10. Start the original instance and test SSH access.
+
+**Important considerations:**
+
+- If the instance is instance store-backed or has instance store volumes containing data, that data is lost when the instance is stopped. Back up required data first.
+- Stopping and starting an instance can change its public IPv4 address. Use an Elastic IP when a persistent public IP is required.
+- Ensure the recovery procedure is approved and that the root volume is handled securely.
+
+## 23. What is the use of AMIs for EC2 instances?
+
+- AMI stands for Amazon Machine Image.
+- It is a template containing the information required to launch an EC2 instance.
+- It includes the operating system, applications, configurations, and root volume information.
+- We can use an AMI to launch multiple EC2 instances with a consistent configuration.
+
+**Scenario:**
+
+You have configured an EC2 server with your company's standard packages, monitoring agent, security configuration, and application dependencies. You need to launch 50 identical servers. What would you do?
+
+**Answer:**
+
+- I would create a Golden AMI from the properly configured EC2 instance.
+- I would use that AMI to launch the required 50 instances.
+- For production environments, I could integrate the AMI with an Auto Scaling Group so that new instances are automatically launched from the approved image.
+- This provides consistency and reduces manual configuration.
+
+## 24. Explain the concept of an EC2 instance's root device and block devices.
+
+- **Root device:** The main storage device used by an EC2 instance to boot the operating system.
+- **Block devices:** Additional storage volumes that can be attached to an EC2 instance for storing application and other data.
+
+## 25. How does CloudWatch help in monitoring EC2 instances?
+
+- Amazon CloudWatch is AWS's monitoring and observability service.
+- It collects EC2 metrics such as:
+  - CPU utilization.
+  - Network traffic.
+  - Disk read/write operations.
+  - Status check metrics.
+- The CloudWatch Agent can collect additional OS-level metrics such as memory and filesystem utilization.
+- It can also collect application and system logs.
+- We can create CloudWatch alarms based on defined thresholds.
+- Alarms can send notifications through SNS or trigger automated actions such as Auto Scaling.
+- CloudWatch dashboards help visualize infrastructure health and performance.
+
+**Scenario:**
+
+Your EC2 server's CPU suddenly reaches 95%. How would you detect and respond?
+
+**Answer:**
+
+1. Monitor the instance using CloudWatch, particularly the `CPUUtilization` metric.
+2. Create a CloudWatch alarm with an appropriate threshold and evaluation period.
+3. Configure the alarm to send an SNS notification to the operations team.
+4. Investigate the instance using OS-level commands and logs.
+5. Identify the process consuming high CPU and check application health.
+6. If the workload is expected and the application is behind an Auto Scaling Group, use a scaling policy to add capacity when required.
+
+## 26. Can you resize an EBS volume attached to a running EC2 instance?
+
+Yes. Amazon EBS supports Elastic Volumes, which allows us to increase the size of a volume while it is attached to a running EC2 instance, subject to volume and OS support.
+
+After modifying the EBS volume, we must also extend the partition, if required, and filesystem inside the operating system.
+
+**Scenario:**
+
+Your production EC2 server is running out of disk space. There is no maintenance window available. What would you do?
+
+**Answer:**
+
+1. Verify whether the issue is filesystem capacity, inode exhaustion, or an application-level problem.
+
+```bash
+df -h
+df -i
+lsblk
+```
+
+2. If additional capacity is required, increase the EBS volume size using the AWS Console or CLI.
+3. Verify that the EBS modification has completed.
+4. Extend the partition if required.
+5. Grow the filesystem using the appropriate command.
+
+**For XFS:**
+
+```bash
+xfs_growfs /
+```
+
+**For ext4:**
+
+```bash
+resize2fs /dev/nvme1n1p1
+```
+
+6. Verify the available capacity.
+
+```bash
+df -h
+```
+
+7. Monitor the application to ensure normal operation.
+
+**Note:** The device name and filesystem mount point must be identified correctly before running resize commands.
+
+## 27. What is the difference between horizontal and vertical scaling?
+
+**Horizontal Scaling:**
+
+- Adding more EC2 instances to distribute the workload.
+- Commonly implemented using Auto Scaling Groups and Load Balancers.
+- Example: Increasing the number of instances from 2 to 5.
+
+**Vertical Scaling:**
+
+- Increasing the CPU, memory, or other resources of an existing EC2 instance.
+- Usually requires stopping the instance before changing its instance type.
+- Example: Changing an instance from `t3.medium` to `m7.large`.
+
+## 28. How does EC2 Auto Scaling work with CloudWatch?
+
+- EC2 Auto Scaling can use CloudWatch metrics to determine when to scale instances.
+- Scaling policies can be configured based on metrics such as CPU utilization.
+- When the defined conditions are met, Auto Scaling launches or terminates instances.
+- It helps maintain the desired capacity and handle changes in application demand.
+
+**Example:** If average CPU utilization remains above 70%, a scaling policy can increase the desired capacity of the Auto Scaling Group.
+
+## 29. What is the significance of an Elastic Network Interface (ENI)?
+
+- An Elastic Network Interface (ENI) is a virtual network interface for an EC2 instance.
+- It acts like a virtual network card.
+- An ENI contains network information such as:
+  - Private IP addresses.
+  - Secondary private IP addresses.
+  - IPv6 addresses.
+  - MAC address.
+  - Elastic IP association.
+  - Security Groups.
+  - Subnet and VPC information.
+- An EC2 instance can have multiple ENIs, depending on its instance type.
+- Each ENI can have multiple private IP addresses.
+- The primary ENI has a primary private IP address, while additional addresses are called secondary private IP addresses.
+- Secondary ENIs are useful for traffic separation and certain failover scenarios because they can be moved between compatible instances, subject to AWS restrictions.
+
+## 30. Can you attach an IAM role to an existing EC2 instance?
+
+Yes. We can attach or replace an IAM role on an existing EC2 instance using the AWS Management Console, AWS CLI, or SDKs.
+
+- The instance does not need to be stopped.
+- The IAM role is made available to the instance through an instance profile.
+- Applications can use the temporary credentials provided by the role to access AWS services securely.
+
+**Example:** Attach an IAM role to an EC2 instance to allow it to access an S3 bucket without storing AWS access keys on the server.
+
+---
+
+## Quick Revision – Important EC2 Concepts
+
+| Concept | Key Point |
+|---|---|
+| AMI | Template used to launch EC2 instances |
+| EBS | Persistent block storage |
+| Instance Store | Temporary local storage |
+| Elastic IP | Static public IPv4 address |
+| ENI | Virtual network interface |
+| Security Group | Stateful instance/network-interface firewall |
+| Network ACL | Stateless subnet-level firewall |
+| User Data | Initial instance bootstrap script |
+| Instance Metadata | Information about a running instance |
+| Instance Profile | Container for an IAM role |
+| Auto Scaling | Automatically adjusts EC2 capacity |
+| CloudWatch | Monitoring, metrics, logs, and alarms |
+| EBS Snapshot | Point-in-time volume backup |
+| IMDSv2 | Metadata access using session tokens |
 # AWS VPC, Subnet, NACL & EC2 Connectivity – Scenario-Based Interview Questions
 
+###################################################################################################################################################
 ## 1. EC2 Instance in a Public Subnet Cannot Access the Internet
 
 **Scenario:**
