@@ -804,3 +804,413 @@ This approach provides centralized automation, consistency, security, scalabilit
 **Remember the architecture flow:**
 
 `Image Builder → Components → Recipe → Pipeline → Validate → Approve → Distribute AMI → Launch Template → ASG → 500 EC2 Instances`
+
+#################################################################################################################################
+
+# AWS EC2, Golden AMI, Image Builder & Automation – Scenario-Based Interview Questions
+
+## 1. Automated Monthly Golden AMI Patching
+
+**Scenario:**
+
+Your organization manages 2,000 EC2 instances across multiple AWS Regions. The security team requires monthly OS patching, and all new EC2 instances must be launched using the latest approved patches.
+
+**Question:** How would you automate monthly patching and Golden AMI creation without manually patching individual EC2 instances?
+
+**Answer:**
+
+I would implement an immutable AMI-based patching strategy using AWS EC2 Image Builder.
+
+1. Configure EC2 Image Builder pipelines for each supported OS.
+2. Use Image Builder components to install approved OS security patches and required packages.
+3. Configure image testing components to validate services, packages, and security configurations.
+4. Schedule the pipelines to run monthly.
+5. Distribute the approved AMIs to required AWS Regions.
+6. Update Launch Template versions with the new AMI IDs.
+7. Use Auto Scaling Group Instance Refresh to replace existing instances in controlled batches.
+8. Monitor deployment using CloudWatch and Systems Manager.
+
+**Important AWS Services:**
+
+- EC2 Image Builder
+- Systems Manager Patch Manager
+- EventBridge
+- Launch Templates
+- Auto Scaling Groups
+- CloudWatch
+
+**Key Point:** Existing EC2 instances are not automatically patched simply because a new AMI is created. They must be patched separately or replaced through a controlled deployment strategy.
+
+---
+
+## 2. Golden AMI Build Pipeline Fails
+
+**Scenario:**
+
+Your EC2 Image Builder pipeline fails during the installation of application packages. The pipeline was successful during the previous month, but the latest build is failing.
+
+**Question:** How would you troubleshoot the issue?
+
+**Answer:**
+
+I would troubleshoot the Image Builder workflow systematically.
+
+1. Navigate to EC2 Image Builder → Image pipelines.
+2. Select the failed pipeline and inspect the build execution.
+3. Identify the failed workflow step and component.
+4. Review Image Builder workflow logs in CloudWatch or the configured S3 log destination.
+5. Verify package repository connectivity.
+6. Check whether the package version or repository URL has changed.
+7. Validate IAM permissions and build instance network connectivity.
+8. Reproduce the issue in a test build environment.
+9. Fix the component and increment its version.
+10. Re-run the pipeline and validate the resulting AMI.
+
+**Useful checks on the build instance:**
+
+```bash
+cat /etc/os-release
+df -h
+free -h
+systemctl --failed
+```
+
+For Ubuntu:
+
+```bash
+apt-get update
+apt-cache policy nginx
+```
+
+For RHEL:
+
+```bash
+dnf repolist
+dnf check-update
+```
+
+**Key Point:** Never promote a failed or unvalidated AMI into production.
+
+---
+
+## 3. Deploy a New AMI Without Application Downtime
+
+**Scenario:**
+
+You have 500 production EC2 instances running behind an Application Load Balancer. A new Golden AMI is available with updated OS patches and application dependencies.
+
+The business requires the deployment without application downtime.
+
+**Question:** How would you replace the existing EC2 instances safely?
+
+**Answer:**
+
+I would use Auto Scaling Group Instance Refresh with health checks and controlled replacement.
+
+1. Create a new Launch Template version referencing the approved AMI.
+2. Configure the ASG to use the new Launch Template version.
+3. Configure an appropriate minimum healthy percentage and instance warm-up period.
+4. Start an Instance Refresh.
+5. Allow Auto Scaling to launch replacement instances.
+6. Validate EC2 status checks and application health checks.
+7. Ensure new instances become healthy behind the ALB.
+8. Allow old instances to be terminated according to the refresh strategy.
+9. Monitor CloudWatch metrics throughout the deployment.
+
+**Important considerations:**
+
+- Maintain sufficient healthy capacity during replacement.
+- Configure ALB health checks correctly.
+- Use lifecycle hooks if application draining or custom shutdown operations are required.
+- Consider connection draining and application session handling.
+- Maintain a rollback plan using the previous Launch Template version.
+
+**Key Point:** Zero downtime depends on application architecture, available capacity, health checks, and graceful traffic draining. Instance Refresh alone does not guarantee zero downtime.
+
+---
+
+## 4. Distribute a Golden AMI Across Multiple AWS Accounts and Regions
+
+**Scenario:**
+
+Your organization has separate AWS accounts for Development, Testing, Staging, and Production. A Golden AMI is created in a central AWS account and must be shared with all other accounts across five Regions.
+
+**Question:** How would you securely distribute the AMI?
+
+**Answer:**
+
+I would use EC2 AMI sharing and automated regional distribution.
+
+1. Create the Golden AMI in the centralized image-building account.
+2. Validate and approve the AMI.
+3. Configure EC2 Image Builder distribution settings to copy the AMI into the required Regions.
+4. Share the resulting regional AMIs with approved AWS account IDs.
+5. Configure launch permissions for the target accounts.
+6. If the AMI is encrypted, configure the appropriate KMS key permissions and grants.
+7. Verify that the target accounts can access and launch the shared AMIs.
+8. Use CloudFormation StackSets or deployment automation to provision regional infrastructure.
+
+**Important considerations:**
+
+- AMI sharing does not automatically copy an AMI into another Region.
+- AMI IDs are Region-specific.
+- Encrypted AMIs require appropriate KMS permissions.
+- Use account-level restrictions rather than making AMIs public.
+- Maintain AMI versioning and an approval process.
+
+**Key Point:** AMI sharing controls who can access an AMI, while AMI copying makes the AMI available in another Region.
+
+---
+
+## 5. Critical CVE Discovered in Production EC2 Instances
+
+**Scenario:**
+
+A critical Linux vulnerability is discovered. Your organization manages 1,500 EC2 instances across multiple Regions running Amazon Linux, RHEL, and Ubuntu.
+
+The security team requires immediate remediation.
+
+**Question:** How would you identify vulnerable instances and deploy the fix?
+
+**Answer:**
+
+I would use AWS Systems Manager for inventory and remediation, followed by Golden AMI creation for future deployments.
+
+1. Use Systems Manager Inventory to identify OS versions and installed packages.
+2. Identify instances running vulnerable package versions.
+3. Group instances using tags such as `Environment`, `OS`, and `Application`.
+4. Validate the required security updates for each operating system.
+5. Update the appropriate patch baselines or package repositories.
+6. Use Systems Manager Patch Manager to scan and install approved patches.
+7. Patch Development and Staging environments first where practical.
+8. Patch Production in controlled batches.
+9. Reboot instances when required and validate application health.
+10. Create updated Golden AMIs using EC2 Image Builder to ensure future instances contain the security fix.
+11. Generate compliance reports and notify application owners.
+
+**Important AWS Services:**
+
+- Systems Manager Inventory
+- Systems Manager Patch Manager
+- EC2 Image Builder
+- EventBridge
+- CloudWatch
+- SNS
+
+**Key Point:** Patching existing instances and creating updated Golden AMIs are separate activities. Both are necessary for complete remediation.
+
+---
+
+## 6. EC2 Instances Are Being Launched With Outdated AMIs
+
+**Scenario:**
+
+Your organization uses Auto Scaling Groups to launch EC2 instances. However, developers are still launching instances using outdated AMI IDs.
+
+This creates inconsistent OS versions and security vulnerabilities.
+
+**Question:** How would you enforce the use of approved Golden AMIs?
+
+**Answer:**
+
+I would implement centralized AMI governance.
+
+1. Maintain approved Golden AMIs using EC2 Image Builder.
+2. Store approved AMI IDs and versions in Systems Manager Parameter Store or another controlled configuration repository.
+3. Update Launch Templates with approved AMI IDs.
+4. Restrict IAM permissions to prevent unauthorized AMI creation or sharing.
+5. Use AWS Organizations SCPs and IAM policies where supported to restrict unapproved launch operations.
+6. Use AWS Config custom rules or other compliance automation to identify instances launched from unapproved AMIs.
+7. Notify owners and remediate non-compliant instances.
+8. Integrate the approved AMI selection into Terraform or CloudFormation deployment pipelines.
+
+**Key Point:** Do not rely only on documentation or manual processes. Enforce approved AMI usage through IAM controls, deployment templates, and continuous compliance checks.
+
+---
+
+## 7. EC2 Deployment Fails Due to Regional Service Quotas
+
+**Scenario:**
+
+You are deploying 500 EC2 instances across five AWS Regions. Deployment succeeds in three Regions but fails in the remaining two because of EC2 service quota limits.
+
+**Question:** How would you troubleshoot and prevent this issue?
+
+**Answer:**
+
+I would check regional service quotas and instance capacity before deployment.
+
+1. Navigate to AWS Service Quotas.
+2. Select Amazon EC2.
+3. Review the On-Demand Instance quotas for the required instance families.
+4. Check current usage and available quota in each Region.
+5. Submit quota increase requests before deployment.
+6. Verify instance type availability in the required Availability Zones.
+7. Check for EC2 insufficient capacity errors.
+8. Consider alternative instance types or Availability Zones if the business requirements permit.
+9. Deploy in controlled batches.
+10. Monitor ASG activity history and CloudWatch alarms.
+
+**Important distinction:**
+
+| Issue | Meaning |
+|---|---|
+| Service quota exceeded | Account-level usage limit reached |
+| InsufficientInstanceCapacity | AWS cannot currently provide the requested capacity in that location |
+| Unsupported instance type | Instance type unavailable or unsupported in the selected configuration |
+
+**Key Point:** Service quota increases do not guarantee physical EC2 capacity. Both quota and capacity must be checked.
+
+---
+
+## 8. New Golden AMI Causes Application Failure
+
+**Scenario:**
+
+A new Golden AMI is created with updated OS packages and security patches. After deployment, the application starts failing because one of its dependencies is incompatible with the updated package version.
+
+**Question:** How would you troubleshoot and roll back?
+
+**Answer:**
+
+I would stop the rollout, identify the dependency issue, and restore the previous approved AMI.
+
+1. Check CloudWatch application logs and EC2 system logs.
+2. Verify application service status.
+3. Compare package versions between the old and new AMIs.
+4. Identify the incompatible dependency.
+5. Stop or cancel the ASG Instance Refresh where possible.
+6. Revert the ASG to the previous Launch Template version.
+7. Replace unhealthy instances using the previous approved AMI.
+8. Validate application functionality.
+9. Correct the Image Builder component or recipe.
+10. Build and test a new AMI before attempting another production rollout.
+
+**Useful Linux commands:**
+
+```bash
+systemctl --failed
+systemctl status application.service
+journalctl -u application.service -n 100
+rpm -qa --last | head -20
+```
+
+For Ubuntu:
+
+```bash
+dpkg -l | grep -i application
+apt-cache policy package-name
+```
+
+**Key Point:** A successful AMI build does not guarantee application compatibility. Include application-level testing in the image approval process.
+
+---
+
+## 9. How Would You Deploy 500 EC2 Instances Without Overloading the Application or Infrastructure?
+
+**Scenario:**
+
+Your organization needs to launch 500 EC2 instances simultaneously. However, the application backend, database, and shared network infrastructure may not be able to handle the sudden increase in traffic.
+
+**Question:** How would you control the deployment?
+
+**Answer:**
+
+I would use staged provisioning and controlled traffic onboarding.
+
+1. Create regional Launch Templates and Auto Scaling Groups.
+2. Start with a small deployment batch.
+3. Validate EC2 status checks and application health.
+4. Gradually increase the desired capacity.
+5. Use ASG scaling controls and deployment maintenance policies.
+6. Configure ALB health checks to ensure only healthy instances receive traffic.
+7. Monitor database connections, CPU, memory, network, and application latency.
+8. Use CloudWatch alarms to pause or stop further deployment when thresholds are exceeded.
+9. Coordinate with application and database teams before increasing traffic.
+
+**Example deployment strategy:**
+
+| Deployment Stage | EC2 Instances | Total Deployed |
+|---|---:|---:|
+| Batch 1 | 20 | 20 |
+| Batch 2 | 30 | 50 |
+| Batch 3 | 50 | 100 |
+| Batch 4 | 100 | 200 |
+| Batch 5 | 150 | 350 |
+| Batch 6 | 150 | 500 |
+
+**Key Point:** EC2 provisioning capacity and application traffic capacity are different. Successfully launching 500 instances does not mean the application can safely handle 500 instances.
+
+---
+
+## 10. How Would You Identify and Remove Unused or Outdated AMIs?
+
+**Scenario:**
+
+Your organization has been creating Golden AMIs every month across multiple Regions. After two years, thousands of AMIs and associated EBS snapshots are present, increasing storage costs and making AMI management difficult.
+
+**Question:** How would you automate AMI lifecycle management?
+
+**Answer:**
+
+I would implement an AMI retention and cleanup strategy.
+
+1. Inventory AMIs across all accounts and Regions.
+2. Identify AMIs based on creation date, version, environment, and ownership tags.
+3. Identify the latest approved AMIs.
+4. Identify AMIs currently referenced by Launch Templates and Auto Scaling Groups.
+5. Define a retention policy, for example, retain the latest five approved versions.
+6. Mark outdated AMIs for cleanup.
+7. Verify that no production workload depends on the AMIs.
+8. Deregister only approved outdated AMIs.
+9. Delete associated EBS snapshots only after confirming they are not required by other AMIs or recovery processes.
+10. Automate the lifecycle process using Lambda, EventBridge, and scheduled workflows.
+
+**Important considerations:**
+
+- Do not delete AMIs currently used by active deployment configurations.
+- Deregistering an AMI does not automatically delete its backing EBS snapshots.
+- Maintain recovery copies according to business retention policies.
+- Consider AMI Recycle Bin where applicable.
+
+**Key Point:** AMI cleanup must include dependency checks. Never delete snapshots simply because their associated AMI is old.
+
+---
+
+## 11. Quick Revision: AWS Services and Their Responsibilities
+
+| Requirement | AWS Service |
+|---|---|
+| Automated Golden AMI creation | EC2 Image Builder |
+| OS patching | Systems Manager Patch Manager |
+| Configuration management | Systems Manager / Ansible |
+| Image validation | Image Builder Test Components |
+| AMI sharing | EC2 AMI launch permissions |
+| Multi-Region AMI copying | Image Builder Distribution Configuration |
+| Deployment orchestration | Step Functions |
+| Event-based triggers | EventBridge |
+| Custom automation | Lambda |
+| Infrastructure deployment | CloudFormation StackSets |
+| EC2 configuration | Launch Templates |
+| Mass EC2 provisioning | Auto Scaling Groups |
+| Rolling replacement | ASG Instance Refresh |
+| Compliance monitoring | AWS Config / Systems Manager |
+| Monitoring and alarms | CloudWatch |
+| Notifications | SNS |
+| AMI version management | EC2 Image Builder |
+| AMI cleanup | Lambda / EventBridge |
+
+## 12. Important Interview Concepts
+
+1. **Golden AMI:** A standardized, preconfigured machine image approved for production use.
+2. **Immutable Infrastructure:** Replace instances with updated images instead of manually modifying production instances.
+3. **Image Builder Component:** Defines installation, configuration, and validation steps.
+4. **Image Recipe:** Defines the base image and components used to build an AMI.
+5. **Image Pipeline:** Automates the AMI creation process.
+6. **AMI Distribution:** Copies AMIs to other Regions and optionally configures sharing.
+7. **Launch Template:** Defines how EC2 instances should be launched.
+8. **Auto Scaling Group:** Maintains the required number of EC2 instances.
+9. **Instance Refresh:** Replaces existing ASG instances using updated launch configuration.
+10. **Rollback:** Revert to a previously approved AMI and Launch Template version.
+
+**Interview preparation tip:** Be prepared to explain not only which AWS service you would use, but also how you would troubleshoot failures, control deployment risk, validate application health, and recover from unsuccessful production deployments.
