@@ -458,9 +458,10 @@ Yes. We can attach or replace an IAM role on an existing EC2 instance using the 
 | CloudWatch | Monitoring, metrics, logs, and alarms |
 | EBS Snapshot | Point-in-time volume backup |
 | IMDSv2 | Metadata access using session tokens |
-# AWS VPC, Subnet, NACL & EC2 Connectivity – Scenario-Based Interview Questions
 
 ###################################################################################################################################################
+# AWS VPC, Subnet, NACL & EC2 Connectivity – Scenario-Based Interview Questions
+
 ## 1. EC2 Instance in a Public Subnet Cannot Access the Internet
 
 **Scenario:**
