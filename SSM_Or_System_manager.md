@@ -11,6 +11,7 @@
 
 1. [What is AWS Systems Manager?](#1-what-is-aws-systems-manager)
 2. [Core SSM components](#2-core-ssm-components)
+   - [SSM Documents: purpose, types, and example](#21-ssm-documents-purpose-types-and-example)
 3. [How SSM works](#3-how-ssm-works)
 4. [Beginner setup: configure SSM on an EC2 instance](#4-beginner-setup-configure-ssm-on-an-ec2-instance)
 5. [Configure Session Manager](#5-configure-session-manager)
@@ -80,6 +81,162 @@ It helps administrators manage servers without having to connect manually to eve
 - **Maintenance Windows** provide scheduling and controls for operational tasks.
 - **Patch Manager** scans and installs patches according to a patch baseline or patch policy.
 - **Inventory** reports what is installed or configured; it does not, by itself, enforce the desired configuration.
+
+### 2.1 SSM Documents: purpose, types, and example
+
+**In simple words:** An SSM Document is a reusable YAML or JSON template that tells AWS Systems Manager what actions to perform on a managed node or AWS resource.
+
+Think of an SSM Document as an **instruction file or runbook**. Instead of typing the same commands manually every time, you define the steps once and reuse the document.
+
+#### Why are SSM Documents used?
+
+- Define the commands, scripts, parameters, and steps Systems Manager should execute.
+- Standardize repeatable operational tasks across many EC2 instances.
+- Reduce manual work and human error.
+- Reuse the same approved procedure for development, test, and production environments.
+- Control inputs through parameters, such as a service name, package name, or environment.
+
+#### Where are SSM Documents used?
+
+| Systems Manager feature | How it uses documents | Example |
+|---|---|---|
+| **Run Command** | Executes a Command-type document on managed nodes | `AWS-RunShellScript` runs Linux shell commands |
+| **Automation** | Runs an Automation runbook containing one or more workflow steps | `AWS-RestartEC2Instance` or a custom remediation runbook |
+| **State Manager** | Uses a document in an association to maintain a desired state | Ensure an agent or configuration is installed |
+| **Patch Manager** | Uses patch-related documents as part of patch scanning and installation workflows | `AWS-RunPatchBaseline` |
+| **Distributor** | Uses package documents/workflows to install or update software packages | Distribute an approved software package |
+
+**Important:** These features use documents in different ways. For example, Run Command commonly executes a Command document on a node, while Automation runs an Automation runbook. Patch Manager and Distributor provide their own managed workflows and document integrations.
+
+#### AWS-provided documents and custom documents
+
+AWS provides pre-built documents for common tasks. Examples include:
+
+| Document name | Purpose |
+|---|---|
+| `AWS-RunShellScript` | Run shell commands on Linux managed nodes |
+| `AWS-RunPowerShellScript` | Run PowerShell commands on Windows managed nodes |
+| `AWS-RunPatchBaseline` | Scan or install patches using Patch Manager |
+| `AWS-ConfigureAWSPackage` | Install, uninstall, or update a package using Distributor |
+
+You can also create your own custom SSM Documents in YAML or JSON to meet your organization's operational requirements.
+
+#### Document types – know the difference
+
+| Document type | Main purpose | Typical use |
+|---|---|---|
+| **Command** | Run commands or scripts on managed nodes | Install a package, check disk space, restart a service |
+| **Automation** | Orchestrate multi-step workflows, including AWS API operations | Create an AMI, stop/start an instance, perform remediation |
+| **Policy** | Define policy-oriented behavior for supported Systems Manager capabilities | Policy-based configuration |
+| **Session** | Define configuration for session-related behavior | Session Manager preferences and controls |
+
+For most day-to-day server administration interviews, focus especially on **Command** and **Automation** documents.
+
+#### Example: custom Command document to install and start Nginx
+
+This example uses YAML and the `aws:runShellScript` plugin. It is intended for **Amazon Linux 2023**, which uses `dnf` for package management.
+
+```yaml
+schemaVersion: '2.2'
+description: Install and start the Nginx web server on Amazon Linux 2023
+
+parameters:
+  port:
+    type: String
+    default: "80"
+    description: Port to use when configuring the Nginx web server
+
+mainSteps:
+  - action: aws:runShellScript
+    name: InstallAndStartNginx
+    inputs:
+      runCommand:
+        - "sudo dnf install -y nginx"
+        - "sudo systemctl enable nginx"
+        - "sudo systemctl start nginx"
+        - "sudo systemctl is-active nginx"
+        - "echo 'Nginx installation and start completed successfully'"
+```
+
+**Note about the example:** The `port` parameter is included to demonstrate document parameters, but this simple example does not yet use it to change Nginx's listening port. The default Nginx configuration normally listens on port 80. If you need a configurable listening port, add a separate configuration step that safely updates the Nginx server block and validates the configuration before restarting the service.
+
+For Amazon Linux 2 or another supported distribution, package installation commands may differ. For example, some systems use `yum`; do not assume one package manager works on every Linux distribution.
+
+#### How to create and run a custom SSM Document
+
+**Option 1 – AWS Console**
+
+1. Open **Systems Manager → Documents**.
+2. Choose **Create document**.
+3. Select the appropriate document type, such as **Command or Session** for a command document.
+4. Enter a document name, such as `Install-Nginx`.
+5. Paste the YAML or JSON content.
+6. Create the document.
+7. Open **Run Command**, select the custom document, choose the target managed nodes, and execute it.
+8. Review the command status and output.
+
+**Option 2 – AWS CLI**
+
+Save the YAML example as `install-nginx.yaml`, then create the document:
+
+```bash
+aws ssm create-document \
+  --name "Install-Nginx" \
+  --document-type "Command" \
+  --document-format YAML \
+  --content file://install-nginx.yaml
+```
+
+Execute it against a managed EC2 instance:
+
+```bash
+aws ssm send-command \
+  --instance-ids "i-0123456789abcdef0" \
+  --document-name "Install-Nginx" \
+  --parameters '{"port":["80"]}'
+```
+
+Check the result:
+
+```bash
+aws ssm list-command-invocations \
+  --command-id "<command-id>" \
+  --details
+```
+
+Replace the example instance ID and command ID with your actual values. The caller needs the relevant Systems Manager IAM permissions, and the target must be a managed node that is Online.
+
+#### Important production points
+
+- Use clear document names and descriptions so administrators understand the purpose.
+- Use parameters instead of hardcoding values that change between environments.
+- Test custom documents on a non-production instance before fleet-wide execution.
+- Use least-privilege IAM permissions to control who can create, update, share, and execute documents.
+- Review document versions and use a controlled approval process for production changes.
+- Make scripts safe to rerun where possible (idempotent).
+- Use timeouts, error handling, and validation steps for critical operations.
+- Avoid placing passwords, access keys, or other secrets directly in document content. Retrieve secrets securely using an approved mechanism such as Parameter Store or Secrets Manager.
+- Target instances carefully using tags and controlled rollout limits; do not run an untested document against the entire fleet.
+
+#### Interview questions and short answers
+
+**Q: What is an SSM Document?**
+
+**Answer:** An SSM Document is a reusable YAML or JSON template that defines the actions Systems Manager should perform. It can contain parameters, steps, plugins, and commands.
+
+**Q: What is the difference between an AWS-provided document and a custom document?**
+
+**Answer:** AWS-provided documents are ready-made for common tasks, such as `AWS-RunShellScript`. A custom document is created by an administrator to implement an organization's own operational procedure.
+
+**Q: What is the difference between a Command document and an Automation runbook?**
+
+**Answer:** A Command document generally runs commands or scripts on managed nodes. An Automation runbook coordinates multiple steps and can perform AWS resource operations as part of a workflow.
+
+**Q: Can one SSM Document be reused across multiple EC2 instances?**
+
+**Answer:** Yes. A document can be executed against one or many eligible managed nodes, subject to targeting, permissions, concurrency, and error-threshold settings.
+
+---
 
 ---
 
