@@ -6,7 +6,6 @@
 **Focus:** EC2 fleets, Linux and Windows, hybrid servers, patching, configuration management, secure access, automation, and troubleshooting.
 
 ---
-# Best Youtube reference video: https://www.youtube.com/watch?v=pMM16EMCx7Y&list=PLB5_0A1072FU&index=7
 
 ## Table of Contents
 
@@ -1112,6 +1111,57 @@ Use official documentation to confirm current supported operating systems, agent
 **DHMC stands for Default Host Management Configuration.** It is an AWS Systems Manager account-and-Region setting that lets Systems Manager manage eligible EC2 instances without requiring you to create and attach a separate IAM instance profile to every instance.
 
 When DHMC is enabled, Systems Manager uses a designated IAM role to provide the permissions that SSM Agent needs to communicate with Systems Manager. Eligible EC2 instances in that account and Region can become managed nodes automatically.
+
+### 18.1A DHMC – easy notes for quick interview revision
+
+**In simple words:** DHMC lets AWS Systems Manager manage eligible EC2 instances without attaching a separate SSM IAM instance profile to every instance.
+
+| Important point | Easy explanation |
+|---|---|
+| Why it is used | Avoids manually creating and attaching an SSM instance profile to every EC2 instance. |
+| IAM role | Systems Manager uses one centrally configured default EC2 instance management role for eligible instances in that account and Region. |
+| Common role name | `AWSSystemsManagerDefaultEC2InstanceManagementRole` (the role name can differ if you configure a custom role). |
+| Role attachment | The DHMC role is configured for Systems Manager; you do **not** attach that role as an instance profile to every EC2 instance. |
+| Scope | DHMC is configured separately for each AWS account and Region. Enabling it in one Region does not enable it in another. |
+| Which instances become managed? | Eligible EC2 instances can register automatically. **It does not mean every EC2 instance becomes managed.** The prerequisites below must be met. |
+| SSM features | Once registered and Online, instances can be used with features such as Session Manager, Run Command, Inventory, Patch Manager, and State Manager, subject to each feature's requirements and permissions. |
+| Existing instances | Allow up to approximately 30 minutes for existing instances to start using the DHMC role. |
+| New instances | They often register within a few minutes after launch when all prerequisites are met, but this is not a guaranteed 1–5-minute SLA. |
+| Cost | There is no separate charge simply for enabling the DHMC setting. Charges may still apply to other AWS services or Systems Manager capabilities you use. |
+| SSM Agent | SSM Agent must still be installed, supported, and running on the instance. DHMC does not install the agent for you. |
+
+**Remember these four requirements:**
+
+1. **IMDSv2 must be enabled** on the EC2 instance.
+2. **SSM Agent version 3.2.582.0 or later** must be installed and running.
+3. The configured DHMC role must have the required Systems Manager permissions and trust configuration.
+4. The instance must have outbound HTTPS connectivity on **TCP port 443** to the required Systems Manager endpoints.
+
+**Check SSM Agent on Linux:**
+
+```bash
+sudo systemctl status amazon-ssm-agent
+```
+
+For Ubuntu installations using Snap, the service name can differ:
+
+```bash
+sudo snap services amazon-ssm-agent
+```
+
+**Check SSM Agent on Windows (PowerShell):**
+
+```powershell
+Get-Service AmazonSSMAgent
+```
+
+**AMI note:** Many AWS-provided AMIs include SSM Agent. Amazon Linux 2023 AMIs generally include it, but always verify that the agent is installed, running, and sufficiently up to date—especially when using custom or older AMIs.
+
+**Interview answer – short version:**
+
+> Default Host Management Configuration (DHMC) is an account- and Region-level Systems Manager setting. It allows eligible EC2 instances to use a centrally configured IAM role for Systems Manager, so we do not need to attach a separate SSM instance profile to every instance. It requires IMDSv2, a supported SSM Agent version, the correct role permissions, and outbound HTTPS connectivity. It simplifies onboarding, but it does not automatically make every EC2 instance a managed node.
+
+**Important caution:** An existing EC2 instance profile can take precedence if it grants `ssm:UpdateInstanceInformation`. Review the existing profile before changing it, because it may also contain permissions required by the application or other agents.
 
 ### 18.2 What problem does DHMC solve?
 
