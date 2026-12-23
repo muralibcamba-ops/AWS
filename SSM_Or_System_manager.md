@@ -6,6 +6,7 @@
 **Focus:** EC2 fleets, Linux and Windows, hybrid servers, patching, configuration management, secure access, automation, and troubleshooting.
 
 ---
+# Best Youtube reference video: https://www.youtube.com/watch?v=pMM16EMCx7Y&list=PLB5_0A1072FU&index=7
 
 ## Table of Contents
 
@@ -26,6 +27,8 @@
 15. [Security and production best practices](#15-security-and-production-best-practices)
 16. [Quick comparison and interview revision](#16-quick-comparison-and-interview-revision)
 17. [Official AWS documentation](#17-official-aws-documentation)
+18. [Default Host Management Configuration (DHMC)](#18-default-host-management-configuration-dhmc)
+19. [Final revision checklist](#19-final-revision-checklist)
 
 ---
 
@@ -1100,7 +1103,163 @@ Use official documentation to confirm current supported operating systems, agent
 
 ---
 
-## 18. Final revision checklist
+---
+
+## 18. Default Host Management Configuration (DHMC)
+
+### 18.1 What is DHMC?
+
+**DHMC stands for Default Host Management Configuration.** It is an AWS Systems Manager account-and-Region setting that lets Systems Manager manage eligible EC2 instances without requiring you to create and attach a separate IAM instance profile to every instance.
+
+When DHMC is enabled, Systems Manager uses a designated IAM role to provide the permissions that SSM Agent needs to communicate with Systems Manager. Eligible EC2 instances in that account and Region can become managed nodes automatically.
+
+### 18.2 What problem does DHMC solve?
+
+Without DHMC, administrators commonly need to:
+
+- Create an IAM role with the required Systems Manager permissions.
+- Ensure the role has an EC2 instance profile.
+- Attach that instance profile to every EC2 instance.
+- Correct instances that were launched without the profile or have inconsistent instance-role configuration.
+- Maintain the same SSM onboarding approach across multiple launch templates, Auto Scaling groups, and teams.
+
+DHMC simplifies this by centralizing the default EC2 managed-node permissions at the account-and-Region level.
+
+**Example:** An organization launches hundreds of EC2 instances through multiple Auto Scaling groups. Some instances were launched without an SSM instance profile, so they do not register as managed nodes. Instead of manually attaching a profile to each eligible instance, the team enables DHMC for the Region and ensures the instances meet the DHMC prerequisites. The eligible instances can then use the default managed-node role to communicate with Systems Manager.
+
+### 18.3 What DHMC does and does not solve
+
+| DHMC helps solve | DHMC does not solve |
+|---|---|
+| Per-instance IAM instance-profile onboarding for SSM | Missing or stopped SSM Agent |
+| Inconsistent SSM permissions across newly launched EC2 instances | Missing network path to Systems Manager endpoints |
+| Making eligible EC2 instances managed nodes using a central default role | Unsupported operating system or old SSM Agent |
+| Simplifying Session Manager, Run Command, Inventory, and Patch Manager onboarding | Operator-side IAM permissions to start sessions or run commands |
+| Reducing manual role attachment across EC2 fleets | Application connectivity, SSH/RDP, or EC2 Instance Connect problems |
+
+**Important distinction:** DHMC improves EC2-to-Systems-Manager managed-node connectivity. It is not the same as EC2 Instance Connect, and it does not itself create SSH/RDP access or fix application networking.
+
+### 18.4 DHMC prerequisites
+
+Before enabling DHMC, verify:
+
+1. **IMDSv2:** The EC2 instance must use Instance Metadata Service Version 2. DHMC does not support IMDSv1.
+2. **SSM Agent version:** SSM Agent version **3.2.582.0 or later** must be installed.
+3. **Correct Region:** DHMC must be enabled separately in each AWS Region where you want it to apply.
+4. **IAM role:** The configured default EC2 instance management role must have the permissions required by Systems Manager. AWS recommends the role and policy created for DHMC, including `AmazonSSMManagedEC2InstanceDefaultPolicy` as applicable.
+5. **Network connectivity:** The instance must still reach the required Systems Manager service endpoints over outbound HTTPS (TCP 443), through NAT/proxy or VPC interface endpoints.
+6. **Administrator permissions:** The administrator configuring DHMC needs the required Systems Manager service-setting permissions and `iam:PassRole` permission for the role being configured.
+
+AWS documentation: [DHMC prerequisites and activation](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-default-host-management-configuration.html).
+
+### 18.5 How to enable DHMC from the AWS Console
+
+1. Sign in to the AWS account with an administrator role that is authorized to configure Systems Manager and pass the selected IAM role.
+2. Select the AWS Region where you want to enable DHMC.
+3. Open **AWS Systems Manager → Fleet Manager**.
+4. Open **Account management**.
+5. Choose **Configure Default Host Management Configuration**.
+6. Enable **Default Host Management Configuration**.
+7. Select the recommended default EC2 instance management role, or an appropriately configured custom role.
+8. Choose **Configure** to save the setting.
+9. Repeat the process in every Region where you want DHMC enabled.
+10. Allow time for instances to begin using the configured role. AWS notes that this can take up to approximately 30 minutes.
+11. Verify eligible EC2 instances appear as Online under Systems Manager **Managed nodes** or **Fleet Manager**.
+
+The console wording can change. Follow the current AWS documentation if the navigation labels differ.
+
+### 18.6 Important IAM interaction: existing instance profiles
+
+This is a key troubleshooting point.
+
+SSM Agent attempts to use permissions from an attached EC2 instance profile before using DHMC credentials. If an existing instance profile grants `ssm:UpdateInstanceInformation`, the agent may continue using the instance-profile permissions instead of the DHMC role.
+
+If your intention is to use DHMC for an instance that already has an instance profile:
+
+- Review the policies attached to that profile.
+- Remove permissions that allow `ssm:UpdateInstanceInformation` if appropriate for your design.
+- Do not remove application permissions or other required workload permissions without assessing their impact.
+- Re-test the instance and verify which credential path is being used.
+
+Do not blindly remove an instance profile from a production EC2 instance. It may also provide permissions needed by the application, backup agents, monitoring tools, or other workloads.
+
+### 18.7 DHMC troubleshooting checklist
+
+If an EC2 instance does not become a managed node after DHMC is enabled, check:
+
+- Is DHMC enabled in the same account and Region as the EC2 instance?
+- Is the instance using IMDSv2?
+- Is SSM Agent version 3.2.582.0 or later installed and running?
+- Does the configured DHMC role have the required Systems Manager permissions and trust relationship?
+- Does the EC2 instance have outbound TCP 443 connectivity to the required Systems Manager endpoints?
+- Are DNS, route tables, security groups, NACLs, endpoint security groups, and endpoint policies correct?
+- Does an attached instance profile grant `ssm:UpdateInstanceInformation`, causing the agent to prefer that role?
+- Has sufficient time elapsed for the instance to use the DHMC role?
+- Have local SSM registration files under `/var/lib/amazon/ssm` (Linux) or `C:\ProgramData\Amazon` (Windows) been deleted or corrupted? Do not delete these files as a routine troubleshooting step; AWS notes that removing them can prevent DHMC credential acquisition.
+
+For additional checks, see [Troubleshooting managed node availability](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-troubleshooting-managed-nodes.html).
+
+### 18.8 Scenario-based interview questions
+
+#### Scenario 1: You have 500 EC2 instances across multiple Auto Scaling groups. Some instances do not have an IAM instance profile, so they are not appearing in Systems Manager. How would you solve this?
+
+**Answer:**
+
+I would first confirm whether the instances are intended to be managed by Systems Manager and check the SSM Agent version, IMDS configuration, and network connectivity. If the fleet meets the prerequisites, I would evaluate **Default Host Management Configuration (DHMC)**.
+
+I would enable DHMC in each required AWS Region, select the recommended default EC2 instance management role, and confirm that the role has the required Systems Manager permissions. I would ensure the instances use IMDSv2 and SSM Agent version 3.2.582.0 or later. I would also confirm outbound TCP 443 connectivity to the Systems Manager endpoints.
+
+After enabling DHMC, I would allow time for the instances to adopt the role, then verify their status in Fleet Manager. I would test Session Manager and Run Command on a small group before considering the onboarding complete.
+
+**Follow-up points:**
+
+- DHMC is configured per account and Region.
+- It removes the need for a dedicated SSM instance profile on each eligible EC2 instance.
+- It does not eliminate SSM Agent, IMDSv2, IAM, or network prerequisites.
+- Existing instance profiles can take precedence if they allow `ssm:UpdateInstanceInformation`.
+
+#### Scenario 2: DHMC is enabled, but some EC2 instances are still Offline in Systems Manager. What would you investigate?
+
+**Answer:**
+
+I would not assume that enabling DHMC fixes every connectivity issue. I would compare an Online instance with an Offline instance and investigate the following:
+
+1. Confirm DHMC is enabled in the instance's account and Region.
+2. Verify IMDSv2 is enabled and SSM Agent is version 3.2.582.0 or later.
+3. Check that the SSM Agent service is running and review its logs.
+4. Verify the configured DHMC role has the required permissions and trust relationship.
+5. Check whether an attached instance profile allows `ssm:UpdateInstanceInformation`, causing SSM Agent to use that profile instead of DHMC.
+6. Verify DNS resolution and outbound TCP 443 connectivity to the Systems Manager endpoints.
+7. For private subnets, check the required VPC interface endpoints, endpoint security groups, endpoint policies, NACLs, and DNS settings.
+8. Allow for the credential transition period after DHMC activation, then retry and confirm the managed-node status.
+
+Once the cause is fixed, I would test Session Manager and Run Command and confirm that the instance remains Online.
+
+### 18.9 DHMC vs manually attaching an EC2 instance profile
+
+| Area | DHMC | Manual instance profile |
+|---|---|---|
+| Permission model | Central default role for eligible EC2 instances in an account and Region | Role/profile attached to each EC2 instance |
+| Onboarding | Reduces per-instance SSM role setup | Requires profile attachment through launch configuration or instance updates |
+| Scope | Account and Region | Individual instance |
+| Prerequisites | IMDSv2 and SSM Agent 3.2.582.0 or later, plus network access | SSM Agent, suitable role/profile, and network access |
+| Workload-specific IAM permissions | Keep application permissions separately designed and least-privileged | Can be included in the instance profile, with careful policy separation |
+| Best fit | Standardized SSM permissions across an EC2 fleet | Workloads needing explicitly managed per-instance roles or designs not using DHMC |
+
+**Interview takeaway:**
+
+> DHMC simplifies EC2 onboarding to Systems Manager by centralizing the default managed-node IAM permissions at the account-and-Region level. It is especially useful for large and dynamically scaling EC2 fleets. It does not replace SSM Agent, IMDSv2, network connectivity, or operator-side IAM permissions. I would validate those prerequisites and check for existing instance profiles that may take precedence.
+
+### 18.10 Official references
+
+- [Managing EC2 instances automatically with DHMC](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-default-host-management-configuration.html)
+- [Configure instance permissions for Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-instance-permissions.html)
+- [Troubleshooting managed node availability](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-troubleshooting-managed-nodes.html)
+- [AWS managed policy: AmazonSSMManagedEC2InstanceDefaultPolicy](https://docs.aws.amazon.com/systems-manager/latest/userguide/security-iam-awsmanpol.html)
+
+---
+
+## 19. Final revision checklist
 
 - [ ] Explain what Systems Manager is and why it is used.
 - [ ] Explain SSM Agent, instance profiles, IAM permissions, and endpoint connectivity.
@@ -1126,3 +1285,6 @@ Use official documentation to confirm current supported operating systems, agent
 **Interview closing statement:**
 
 > In production, I use AWS Systems Manager to standardize server operations across EC2 and supported hybrid environments. I combine Session Manager for secure access, Run Command for remote execution, Patch Manager for OS updates, State Manager for configuration consistency, Inventory for visibility, and Automation for repeatable runbooks. I enforce least privilege, use tags and staged rollouts, monitor compliance, retain audit logs, and validate application health after every high-impact change.
+
+
+---
