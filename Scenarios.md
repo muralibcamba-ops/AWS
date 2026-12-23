@@ -1343,3 +1343,236 @@ not claim experience with a service or task you have not actually used.
 more AWS services. Explain why each service is needed, what failure it
 addresses, how you will monitor it, how you will secure it, and how you
 will prove it works.
+
+------------------------------------------------------------------------
+
+## 17. Additional AWS Services and Scenario Questions
+
+> The following questions extend the core guide. Where a topic overlaps
+> with an earlier answer, this section adds service-specific depth or an
+> interview scenario rather than repeating the entire explanation.
+
+### Q71. Your application needs to process real-time streaming data from various sources. What AWS service can help?
+
+**Answer:**
+
+I would use **Amazon Kinesis Data Streams** to ingest continuous events
+from applications, IoT devices, and transaction systems. I could process
+records with AWS Lambda for event-driven workloads or Amazon Managed
+Service for Apache Flink for stateful, complex stream processing. The
+results could be delivered to S3, DynamoDB, or OpenSearch depending on
+the use case. I would design shard/throughput capacity, partition keys,
+retention, replay, error handling, and consumer scaling around expected
+traffic. For simpler delivery-focused use cases, I would also evaluate
+Kinesis Data Firehose.
+
+### Q72. Your organization needs to analyze very large datasets and run complex queries. What AWS service can help?
+
+**Answer:**
+
+I would evaluate **Amazon EMR** for managed big-data processing with
+frameworks such as Apache Spark and Hadoop. For example, application
+logs stored in S3 could be processed in parallel using EMR and Spark.
+The cluster can be sized for the workload and terminated or scaled down
+when processing is complete. I would also compare the operational model
+and query requirements with services such as Athena, Glue, and
+Redshift: EMR is useful when the team needs control over supported
+processing frameworks, while serverless query or data warehouse services
+may be simpler for other workloads. I would include data format,
+partitioning, encryption, access control, and cost-per-job in the design.
+
+### Q73. You want to automate deployment and scaling of containerized applications. What AWS service can you use?
+
+**Answer:**
+
+I would use **Amazon EKS** when Kubernetes APIs and ecosystem are
+required. EKS manages the Kubernetes control plane; I would still plan
+for worker capacity, networking, add-ons, upgrades, security, and
+workload operations. Kubernetes Deployments manage replicas, the
+Horizontal Pod Autoscaler scales pods using configured metrics, and
+Karpenter or EKS Auto Mode can help provision compute capacity. I would
+store images in ECR, expose services through an ALB using the AWS Load
+Balancer Controller where appropriate, and monitor workloads with
+CloudWatch and Kubernetes observability tools. If Kubernetes is not a
+requirement, I would compare ECS with Fargate because it may reduce
+platform complexity.
+
+### Q74. How can IAM help with compliance and auditability?
+
+**Answer:**
+
+I would apply least-privilege policies, role-based access, MFA, and
+federated workforce access. Workloads should use IAM roles and temporary
+credentials rather than long-lived access keys wherever possible. I
+would use CloudTrail to audit API activity, IAM Access Analyzer to
+identify unintended external or public access, AWS Config to evaluate
+resource configuration against rules, and AWS Audit Manager to help
+collect evidence for supported compliance frameworks. I would also
+review SCPs, permission boundaries, access reviews, and centralized log
+retention. IAM is one part of compliance; it does not by itself prove
+that an entire workload is compliant.
+
+### Q75. Your application has unpredictable traffic. How do you automatically adjust EC2 capacity?
+
+**Answer:**
+
+I would configure an EC2 Auto Scaling Group with minimum, desired, and
+maximum capacity, using a launch template and subnets across multiple
+Availability Zones. I would choose a scaling signal that reflects the
+workload: average CPU, ALB requests per target, or a custom application
+metric. Target tracking is a good starting point for many workloads,
+but thresholds must be validated through load testing. An ALB distributes
+requests across healthy targets; the ASG is what launches and terminates
+instances. I would also configure health checks, cooldown/warm-up
+behavior, scale-in protection where needed, and sufficient baseline
+capacity because new instances take time to become ready.
+
+### Q76. Explain VPC peering and its limitations.
+
+**Answer:**
+
+VPC Peering creates private connectivity between two VPCs using private
+IP addresses. It can connect VPCs in the same or different AWS accounts
+and, where supported, across Regions. It does not require an Internet
+Gateway, NAT Gateway, or VPN for the VPC-to-VPC path. However, peering is
+**non-transitive**: a VPC cannot use one peering connection to route
+through another VPC to reach a third. CIDR ranges must not overlap, and
+routes and security rules must be configured on both sides. For many-VPC
+hub-and-spoke connectivity, I would evaluate Transit Gateway instead.
+
+### Q77. Your organization has strict data-retention requirements. How would you archive data cost-effectively?
+
+**Answer:**
+
+I would use Amazon S3 storage classes such as **S3 Glacier Flexible
+Retrieval** or **S3 Glacier Deep Archive** for data with infrequent or
+rare access, based on retrieval-time and cost requirements. S3 Lifecycle
+policies can transition objects automatically as they age. I would
+configure retention and deletion rules carefully and consider S3 Object
+Lock in compliance mode or governance mode when immutable retention is
+required. I would also define versioning, encryption, legal-hold
+procedures, retrieval testing, and restore costs. Glacier storage
+classes have different retrieval characteristics, so they should not be
+selected solely on storage price.
+
+### Q78. How do you automate server configuration management and maintain consistency across EC2 instances?
+
+**Answer:**
+
+I would use **AWS Systems Manager State Manager** to associate desired
+configuration documents with managed instances and maintain a
+consistent state. For example, I could enforce software installation,
+agent configuration, or security settings across a fleet. I would use
+Run Command for controlled remote execution, Patch Manager for OS
+patching, Inventory for visibility, and compliance reporting to identify
+instances that do not meet the baseline. The instances need a healthy
+SSM Agent, suitable IAM permissions, and connectivity to Systems Manager
+endpoints. For complex configuration-as-code requirements, I would also
+consider tools such as Ansible or image baking.
+
+### Q79. How would you establish secure connectivity between AWS and remote branch offices?
+
+**Answer:**
+
+I would use **AWS Site-to-Site VPN**, which establishes encrypted IPsec
+tunnels between customer network equipment and an AWS virtual private
+gateway or Transit Gateway. Each connection provides two tunnels for
+availability. I would configure BGP where supported, define non-
+overlapping network ranges, validate routes in both directions, and
+monitor tunnel state and traffic. For multiple branches, Transit Gateway
+can centralize connectivity and routing. I would design redundant
+customer gateways and independent network paths where the business
+requires stronger resilience.
+
+### Q80. How can EC2 instances securely retrieve credentials and application configuration?
+
+**Answer:**
+
+I would attach an instance profile with a least-privilege IAM role and
+retrieve configuration from Systems Manager Parameter Store. For
+sensitive credentials that need managed rotation, I would use AWS
+Secrets Manager. I would encrypt sensitive values with AWS KMS, scope
+resource permissions to the required parameters or secrets, and audit
+access with CloudTrail. Applications should retrieve values at runtime
+or through a controlled refresh mechanism rather than embedding secrets
+in source code, AMIs, or user data. I would also avoid logging secret
+values and plan for rotation behavior so applications can reconnect
+safely.
+
+### Q81. A relational database has complex queries and performance problems. How would you investigate?
+
+**Answer:**
+
+I would use CloudWatch and **Database Insights** (where supported for
+the database engine and deployment) to examine database load, waits,
+resource utilization, and expensive SQL. I would review query execution
+plans, indexes, locks, connection counts, storage throughput, and
+replica lag. I would tune queries and indexes first, then consider
+connection pooling, caching with ElastiCache, or read replicas for
+read-heavy workloads. I would validate improvements against application
+latency and throughput rather than relying on a single database metric.
+
+### Q82. How would you implement disaster recovery for an on-premises data center?
+
+**Answer:**
+
+I would begin by defining business-approved RTO and RPO for each
+workload. AWS Backup can centralize backup policies for supported AWS
+resources, while Storage Gateway can integrate on-premises environments
+with AWS storage services for suitable use cases. For server-level
+replication and recovery with low RPO/RTO objectives, I would evaluate
+AWS Elastic Disaster Recovery. I would protect backup copies with
+appropriate encryption, access controls, retention, and cross-account or
+cross-Region isolation. Most importantly, I would regularly test
+recovery, application dependencies, DNS/network cutover, and failback;
+a configured backup or replication job is not proof of recoverability.
+
+### Q83. You need serverless, real-time processing for IoT devices. What AWS services would you use?
+
+**Answer:**
+
+I would use **AWS IoT Core** to securely connect devices and ingest
+messages using protocols such as MQTT. IoT Rules can route messages to
+Lambda for event processing or to other supported destinations. Lambda
+could validate readings, transform payloads, detect simple conditions,
+and write results to DynamoDB or S3. SNS can notify subscribers when an
+alert condition is met. I would design device identity and certificate
+lifecycle, topic permissions, message validation, retries, dead-letter
+handling, throttling, and monitoring. For more complex stream analytics,
+I would evaluate Kinesis Data Streams and Managed Service for Apache
+Flink.
+
+### Q84. How would you implement CI/CD on AWS?
+
+**Answer:**
+
+I would use **AWS CodePipeline** to orchestrate the delivery workflow,
+with a source provider, CodeBuild for build and test stages, and an
+appropriate deployment target such as CodeDeploy, ECS, EKS, or
+CloudFormation. I would add automated unit, integration, security, and
+artifact checks, and use manual approval or policy gates for production
+where required. Deployment strategies such as rolling, canary, or
+blue/green releases reduce risk. I would store artifacts securely,
+restrict pipeline roles, keep deployment definitions in version control,
+and monitor pipeline outcomes and application health after release.
+
+------------------------------------------------------------------------
+
+## 18. Final Additions to the Revision Checklist
+
+-   [ ] Explain Kinesis Data Streams, Firehose, Lambda, and Managed
+    Service for Apache Flink use cases.
+-   [ ] Compare EMR with Athena, Glue, and Redshift at a high level.
+-   [ ] Explain EKS control-plane management versus worker and workload
+    responsibilities; compare EKS with ECS/Fargate.
+-   [ ] Explain IAM, CloudTrail, Access Analyzer, Config, and Audit
+    Manager as complementary governance capabilities.
+-   [ ] Explain VPC peering limitations and when Transit Gateway is a
+    better fit.
+-   [ ] Explain S3 Glacier retrieval trade-offs and Object Lock.
+-   [ ] Explain State Manager, Run Command, Patch Manager, and SSM
+    prerequisites.
+-   [ ] Explain Site-to-Site VPN tunnels, routing, and redundancy.
+-   [ ] Explain Parameter Store versus Secrets Manager and safe runtime
+    secret retrieval.
+-   [ ] Explain IoT Core message routing and CodePipeline CI/CD stages.
