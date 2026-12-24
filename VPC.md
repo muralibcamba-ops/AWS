@@ -9,7 +9,8 @@
 ## 1. VPC Fundamentals
 
 ### Q1. What is an Amazon VPC?
-
+https://www.youtube.com/watch?v=igGqqIhakmI&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=9&pp=iAQB  ( CIDR Explained Simply | IP Addressing, Network vs Host & Subnet Mask )
+https://www.youtube.com/watch?v=E-aAnLspKi4&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=8          ( VPC & Subnets Explained | Public vs Private Subnet )
 **Answer:**
 
 Amazon VPC (Virtual Private Cloud) is a logically isolated network in AWS where we deploy and manage cloud resources.
@@ -33,12 +34,12 @@ It allows us to define:
 This architecture provides network isolation, security, scalability and high availability.
 
 ### Q2. How do you establish secure connectivity between an on-premises data center and AWS?
-
+https://www.youtube.com/watch?v=f_fIGJ26aKE&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=20   ( Site-to-Site VPN )
 **Answer:**
 
 The two common options are:
 
-1. **AWS Site-to-Site VPN**
+1. **AWS Site-to-Site VPN** 
    - Establishes encrypted IPsec tunnels over the public internet.
    - Suitable for secure connectivity, backup connectivity and faster deployment.
    - AWS provides two tunnels per VPN connection for availability.
@@ -66,8 +67,7 @@ AWS Transit Gateway is a centralized network hub that connects multiple VPCs and
 
 **Example:** If an organization has 20 VPCs across multiple accounts, attach the VPCs to a Transit Gateway and manage communication centrally instead of creating many peering connections.
 
-### Q4. What is VPC Peering?
-
+### Q4. What is VPC Peering? https://www.youtube.com/watch?v=5qL6tCrTnGE&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=12 ( AWS VPC Peering Explained )
 **Answer:**
 
 VPC Peering creates private network connectivity between two VPCs using their private IP addresses.
@@ -88,7 +88,7 @@ VPC Peering creates private network connectivity between two VPCs using their pr
 
 ---
 
-## 2. AWS Site-to-Site VPN
+## 2. AWS Site-to-Site VPN https://www.youtube.com/watch?v=f_fIGJ26aKE&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=20 ( AWS Site-to-Site VPN )
 
 ### Q5. What is AWS Site-to-Site VPN?
 
@@ -157,7 +157,7 @@ Do not assume that both tunnels will always carry traffic simultaneously. Actual
 
 ## 3. VPC Flow Logs
 
-### Q10. What are VPC Flow Logs?
+### Q10. What are VPC Flow Logs? https://www.youtube.com/watch?v=xrs-EsgWADA ( VPC Flow Logs Explained )
 
 **Answer:**
 
@@ -222,7 +222,7 @@ Check the Flow Logs for the source and destination ENIs.
 
 ## 4. Reachability Analyzer vs Network Access Analyzer
 
-### Q12. What is VPC Reachability Analyzer?
+### Q12. What is VPC Reachability Analyzer? https://www.youtube.com/watch?v=VQG8148ruiM ( Reachability Analyzer | Troubleshoot VPC Networking Issues at Scale )
 
 **Answer:**
 
@@ -244,7 +244,7 @@ It evaluates supported network components, including:
 
 **Example:** Check whether an EC2 instance can reach an RDS instance on TCP port 3306.
 
-### Q13. What is VPC Network Access Analyzer?
+### Q13. What is VPC Network Access Analyzer? https://www.youtube.com/watch?v=vMJWnLUGtA8 ( Network Access Analyzer | Detect Unintended VPC Peering Access )
 
 **Answer:**
 
@@ -787,7 +787,7 @@ It allows a service provider to expose a service privately to consumer VPCs.
 ## 4. Real-Time Scenario-Based Interview Questions
 
 ### Q1. Your organization has a SaaS application hosted in one AWS account. Multiple customers in different AWS accounts need to access the application privately without using the internet. How would you implement this?
-
+https://www.youtube.com/watch?v=fD4Ksj6ByTQ&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=20 ( AWS PrivateLink Endpoint Service )
 **Answer:**
 
 I would use AWS PrivateLink.
@@ -800,7 +800,7 @@ I would use AWS PrivateLink.
 4. Create an Endpoint Service using the NLB.
 5. Configure allowed principals for the customer AWS accounts.
 6. Share the Endpoint Service name with customers.
-7. Customers create Interface VPC Endpoints in their respective VPCs.
+7. Customers create Interface VPC Endpoints in their respective VPCs. https://www.youtube.com/watch?v=MtahRttZeKw
 8. Approve endpoint connection requests if acceptance is required.
 9. Customers access the SaaS application through the private endpoint DNS name.
 
@@ -917,3 +917,20 @@ I would troubleshoot layer by layer:
 **Remember:**
 
 VPC Peering connects networks, Transit Gateway connects multiple networks centrally, whereas AWS PrivateLink provides private access to a specific service.
+
+https://www.youtube.com/watch?v=igGqqIhakmI&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=9&pp=iAQB (AWS VPC Series Ep 1 | CIDR Explained Simply | IP Addressing, Network vs Host & Subnet Mask
+)
+https://www.youtube.com/watch?v=E-aAnLspKi4&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=8 (AWS VPC Series Ep 2 | VPC & Subnets Explained | Public vs Private Subnet + Hands-On Demo
+)
+https://www.youtube.com/watch?v=d0_XAuEqQDM (AWS VPC Series Ep 3 | Route Tables & Internet Gateway Explained | Connect EC2 to Internet)
+https://www.youtube.com/watch?v=9VXaQQTueJU&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=7 (AWS VPC Series Ep 4 | NAT Gateway & Bastion Host Explained | Private EC2 Internet Access + Demo)
+https://www.youtube.com/watch?v=pZnpHH6AkqI (AWS VPC Series Ep 5 | NAT Instance Explained | NAT Instance vs NAT Gateway + Hands-On Demo)
+https://www.youtube.com/watch?v=JGWoZ8RJDyA (AWS VPC Series Ep 6 | VPC Endpoints Explained | Gateway Endpoint + S3 Hands-On Demo)
+https://www.youtube.com/watch?v=MtahRttZeKw (AWS VPC Series Ep 7 | Interface VPC Endpoint Explained | EC2 to SQS Without Internet + Demo)
+https://www.youtube.com/watch?v=DFlg8BfZf9o (AWS VPC Series Ep 8 | Security Groups vs NACLs Explained | Stateful vs Stateless + Hands-On Demo)
+https://www.youtube.com/watch?v=xrs-EsgWADA (AWS VPC Series Ep 9 | VPC Flow Logs Explained | Troubleshoot Network Traffic + Hands-On Demo)
+https://www.youtube.com/watch?v=VQG8148ruiM (AWS VPC Series Ep 10 | Reachability Analyzer Demo | Troubleshoot VPC Networking Issues at Scale)
+https://www.youtube.com/watch?v=vMJWnLUGtA8 (AWS VPC Series Ep 11 | Network Access Analyzer | Detect Unintended VPC Peering Access + Demo)
+https://www.youtube.com/watch?v=5qL6tCrTnGE&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=12 (AWS VPC Peering Explained with Hands-On Demo | Complete Beginner Guide)
+https://www.youtube.com/watch?v=f_fIGJ26aKE&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=20 (AWS Site-to-Site VPN Demo | Step-by-Step Setup (Beginner Friendly)
+https://www.youtube.com/watch?v=fD4Ksj6ByTQ&list=PLnzMSjevC5DLrxG-TfBnIXEzK9JL4WrfJ&index=20 (AWS PrivateLink Endpoint Service Demo | Step-by-Step Hands-On Tutorial)
