@@ -690,6 +690,8 @@ Get-WinEvent -LogName Application -MaxEvents 100
 
 **Answer:** Use separate paths such as `/app/dev/*` and `/app/prod/*`. Attach distinct IAM roles/policies scoped to each environment. For SecureString values, scope KMS decrypt permissions too. Avoid broad parent-path `GetParametersByPath` grants that can expose descendant parameters.
 
+### Scenario 31: How do you automate EC2 instance creation, HTTPD installation, AMI creation and EC2 termination using AWS Systems Manager without manually connecting to the instance?
+
 ## 17. Quick comparison – final revision
 
 | Interview topic | Quick answer |
