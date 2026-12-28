@@ -482,21 +482,50 @@ As a result:
 
 **Answer:**
 
-Terraform is not mandatory for tagging automation.
+Terraform is not mandatory for tagging automation. I would use AWS-native services based on whether resources already exist or are newly created.
 
-I would use AWS-native event-driven automation.
+**1. Bulk Tagging Existing Resources – Resource Groups & Tag Editor**
 
-**Implementation:**
+1. Open **AWS Console → Resource Groups & Tag Editor**.
+2. Select the required Regions and resource types.
+3. Search and select multiple resources.
+4. Choose **Manage tags of selected resources**.
+5. Add or update the required tags and save.
 
-1. Create an EventBridge rule to capture relevant resource creation events.
-2. Route the event to Lambda.
-3. Lambda extracts the resource ID, account, Region and relevant metadata.
-4. Determine the appropriate tag values using approved mappings or CMDB information.
-5. Use the relevant service API or Resource Groups Tagging API to apply tags.
-6. Log the operation in CloudWatch.
-7. Use AWS Config to detect missed or non-compliant resources.
+**Example:**
 
-**Important:** Not every resource creation event is available through the same EventBridge event pattern. Some resources require CloudTrail events, service-specific events or scheduled compliance scans.
+```text
+Environment = Production
+Owner       = Infrastructure
+CostCenter  = CC1001
+Application = WebApp
+```
+
+**2. Automatically Tagging Newly Created Resources – EventBridge + Lambda**
+
+1. EventBridge captures supported resource creation events.
+2. Lambda extracts the resource ID, account, Region and metadata.
+3. Determine tag values using approved mappings or CMDB information.
+4. Apply tags using service-specific APIs or Resource Groups Tagging API.
+5. CloudWatch monitors and logs the automation.
+6. AWS Config detects resources with missing or non-compliant tags.
+
+**3. AWS Services – Quick Reference**
+
+| Requirement | AWS Service |
+|---|---|
+| Bulk-tag existing resources | Resource Groups & Tag Editor |
+| Automatic tagging of new resources | EventBridge + Lambda |
+| Standardize tag keys and values | AWS Organizations Tag Policies |
+| Detect missing or non-compliant tags | AWS Config |
+| Cost visibility | Cost Explorer + Cost Allocation Tags |
+
+**Important Interview Points:**
+
+- Tag Editor is primarily used for bulk tagging existing resources.
+- EventBridge + Lambda automates tagging of newly created resources.
+- Tag Policies standardize tags but do not universally block resource creation when tags are missing.
+- Not all AWS services support the same tagging APIs or creation events; some require service-specific automation or scheduled compliance checks.
 
 ### Follow-up Question 5: How Would You Allocate Costs of Shared Infrastructure Across Multiple Environments?
 
