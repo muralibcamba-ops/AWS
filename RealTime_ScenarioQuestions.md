@@ -7,6 +7,44 @@
 **Focus Areas:** EC2, VPC, IAM, AWS Systems Manager, EC2 Image Builder, Terraform, CloudFormation, Patching, Troubleshooting, Security and Cost Optimization.
 
 ---
+# Infosys – AWS Interview Questions
+
+1. **Mass EC2 Provisioning Across Multiple AWS Regions:**  
+   How would you automate the provisioning of 500 EC2 instances across five AWS Regions, using five different AMIs (100 instances per AMI)? Each AMI requires different post-installation configurations and scripts. How would you ensure the correct scripts execute during instance provisioning?
+
+2. **AWS Systems Manager – Multi-OS Patching:**  
+   How would you use AWS Systems Manager (SSM) to patch 400+ EC2 instances running Windows, Red Hat, Ubuntu, and Amazon Linux across Production, Development, Testing, and Staging environments?
+
+3. **Golden AMI Creation, Multi-Region Distribution & Mass EC2 Deployment:**  
+   How would you design an end-to-end automated solution using AWS-native services to create customized Golden AMIs, validate and approve them, distribute them across five AWS Regions, and deploy 500 EC2 instances (100 per Region)?
+
+   **Follow-up Questions:**
+   - How would you identify whether an EC2 instance belongs to Production or Development if it has no tags or naming convention?
+   - Can AWS Organizations Tag Policies automatically prevent EC2 instance creation when mandatory tags are missing?
+   - What happens if an EC2 instance is tagged correctly but its attached EBS volumes are not tagged?
+   - How would you automatically tag resources created manually through the AWS Management Console instead of Terraform?
+   - How would you allocate the cost of shared infrastructure, such as NAT Gateways, Transit Gateway, shared ALBs, and centralized logging, across multiple environments?
+
+4. **EC2 Connectivity Troubleshooting:**  
+   An application user is unable to connect to an EC2 instance. Security Groups, subnet route tables, and Network ACL inbound and outbound rules appear to be configured correctly. How would you investigate and identify the root cause?
+
+5. **EC2 Crash During EBS Volume Attachment:**  
+   A DBA is attaching multiple EBS volumes to a production EC2 instance, and the instance unexpectedly crashes and becomes unresponsive. As an IaaS Administrator, how would you investigate the incident, identify the root cause, and restore the instance while minimizing production downtime?
+
+6. **EC2 Instance Type Modification:**  
+   When you change the instance type of an existing EC2 instance, what happens in the background? Explain the process and its impact.
+
+7. **Infrastructure Security Tools:**  
+   What security tools do you use to secure your cloud infrastructure? Have you worked with AWS Inspector, Lacework, or Vanta? What are their purposes?
+
+8. **Public IP vs Elastic IP:**  
+   What is the difference between a Public IP address and an Elastic IP address in AWS?
+
+9. **Troubleshooting an OS-Crashed EC2 Instance:**  
+   How would you troubleshoot and recover an EC2 instance when its operating system crashes and the instance becomes inaccessible?
+
+10. **AWS Cost Increase & Centralized Resource Tagging:**  
+    AWS monthly infrastructure costs have increased by 40%. The environment contains 500+ EC2 instances, RDS databases, and other AWS resources across multiple Regions, with many resources missing proper tags. How would you implement a centralized tagging solution to improve cost visibility, resource ownership, and cost optimization?
 
 # 1. Provision 500 EC2 Instances Across 5 AWS Regions Using Different AMIs and Post-Installation Scripts
 
