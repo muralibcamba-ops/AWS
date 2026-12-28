@@ -1,4 +1,4 @@
-# AWS Experienced Cloud Engineer – Scenario-Based Interview Questions & Answers
+# AWS Experienced Cloud Engineer 
 
 **Target Role:** Senior AWS Cloud Engineer / AWS Infrastructure Engineer / AWS SysOps Administrator
 
