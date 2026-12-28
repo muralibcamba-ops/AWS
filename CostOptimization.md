@@ -77,6 +77,7 @@ Two implementation options:
 
 - [Lambda_Resource_Explore.py](https://github.com/RekhuGopal/PythonHacks/blob/main/AWS_Tagging_ResourceExplorer_Tageditor/Lambda_Resource_Explore.py) – Adapt for AWS Lambda.
 - [Resource_Explore.py](https://github.com/RekhuGopal/PythonHacks/blob/main/AWS_Tagging_ResourceExplorer_Tageditor/Resource_Explore.py) – Execute locally.
+- https://github.com/Avinash-Mahto/resource_tagging 
 
 **Option B – Custom Python automation**
 
