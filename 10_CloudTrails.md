@@ -164,7 +164,7 @@ It can optionally deliver events to CloudWatch Logs for monitoring and alerting.
    Security Team
 ```
 
-### Important Interview Points
+### Important Points
 
 - A multi-Region trail captures supported events across enabled Regions.
 - An organization trail can collect events across AWS Organization accounts.
@@ -185,7 +185,7 @@ It can optionally deliver events to CloudWatch Logs for monitoring and alerting.
 | Example | Who terminated EC2? | Why is EC2 CPU high? | Which Security Group has unrestricted SSH access? |
 | Alerting | Through EventBridge or CloudWatch integrations | CloudWatch Alarms | Config Rules and integrations |
 
-**Interview Tip:**
+**Tips:**
 
 - CloudTrail tells you who performed an action.
 - CloudWatch tells you how the system is performing.
@@ -193,7 +193,7 @@ It can optionally deliver events to CloudWatch Logs for monitoring and alerting.
 
 ---
 
-## 6. Real-Time Scenario-Based Interview Questions
+## 6. Real-Time Scenario-Based Question
 
 ### Q1. A production EC2 instance was terminated accidentally. How do you identify who terminated it?
 
@@ -223,7 +223,7 @@ Steps:
 6. Determine whether the request came from a human user, assumed role, automation or AWS service.
 7. Escalate and recover the instance from an AMI or backup if necessary.
 
-**Interview takeaway:** CloudTrail provides the audit trail required to identify the identity and API request responsible for the termination.
+**Takeaway:** CloudTrail provides the audit trail required to identify the identity and API request responsible for the termination.
 
 ### Q2. Someone deleted an important S3 object. How would you investigate?
 
@@ -260,7 +260,7 @@ Steps:
 7. Confirm whether the change was approved.
 8. If unauthorized, revoke the excessive permission, rotate compromised credentials where necessary and investigate the root cause.
 
-**Interview takeaway:** CloudTrail helps investigate privilege escalation and unauthorized IAM policy changes.
+**Takeaway:** CloudTrail helps investigate privilege escalation and unauthorized IAM policy changes.
 
 ### Q4. An EC2 Security Group was modified, exposing SSH (port 22) to the internet. How do you investigate?
 
@@ -341,7 +341,7 @@ Steps:
 5. Check source identity and session tags where available.
 6. Correlate the timestamp with the identity provider or access-management audit logs.
 
-**Interview takeaway:** Assumed-role events use temporary credentials. The role ARN alone may not identify the human user, so correlate the role session with its originating identity.
+**Takeaway:** Assumed-role events use temporary credentials. The role ARN alone may not identify the human user, so correlate the role session with its originating identity.
 
 ### Q7. How do you identify failed API calls or unauthorized access attempts?
 
@@ -364,7 +364,7 @@ Examples of errors:
 - `UnauthorizedOperation`
 - `AccessDeniedException`
 
-**Interview takeaway:** CloudTrail helps identify the failed API request and provides evidence for troubleshooting access-denied errors.
+**Takeaway:** CloudTrail helps identify the failed API request and provides evidence for troubleshooting access-denied errors.
 
 ### Q8. Your organization has 20 AWS accounts and five Regions. How would you centralize CloudTrail logs?
 
@@ -450,7 +450,7 @@ Steps:
 5. Use the CloudTrail digest validation capability to verify the log file integrity.
 6. Preserve the S3 logs and digest files according to the organization's retention policy.
 
-**Interview takeaway:** Log file integrity validation helps detect whether delivered CloudTrail log files have been modified or deleted after delivery. It does not prevent deletion or modification.
+**Takeaway:** Log file integrity validation helps detect whether delivered CloudTrail log files have been modified or deleted after delivery. It does not prevent deletion or modification.
 
 ### Q11. The organization wants to know whether someone accessed sensitive S3 objects. Is enabling management events sufficient?
 
@@ -487,7 +487,7 @@ Steps:
 6. Review the role's IAM policies and trust relationship.
 7. If compromise is suspected, contain the instance, restrict the role's permissions and investigate credential misuse.
 
-**Interview takeaway:** CloudTrail helps trace AWS API activity back to the IAM role used by an EC2 workload.
+**Takeaway:** CloudTrail helps trace AWS API activity back to the IAM role used by an EC2 workload.
 
 ### Q13. You need to investigate an AWS account compromise that occurred 120 days ago. How will you proceed?
 
@@ -506,7 +506,7 @@ I would:
 
 If CloudTrail logs were not retained for that period, the missing history may not be recoverable.
 
-**Interview takeaway:** Configure long-term CloudTrail retention before incidents occur.
+**Takeaway:** Configure long-term CloudTrail retention before incidents occur.
 
 ### Q14. How do you detect an unusual increase in API activity?
 
@@ -523,7 +523,7 @@ Steps:
 5. Investigate the IAM identity, API name, Region and time period.
 6. Correlate with application deployments, automation jobs and security findings.
 
-**Interview takeaway:** CloudTrail Insights helps detect unusual API activity, such as unexpected increases in write API calls or API error rates. Additional charges apply.
+**Takeaway:** CloudTrail Insights helps detect unusual API activity, such as unexpected increases in write API calls or API error rates. Additional charges apply.
 
 ---
 
@@ -642,7 +642,7 @@ Check fields such as:
 
 ---
 
-## 10. Important Interview Questions – Quick Revision
+## 10. Important Questions – Quick Revision
 
 | Question | Short Answer |
 |---|---|
@@ -662,6 +662,6 @@ Check fields such as:
 
 ---
 
-## 11. One-Line Interview Answer
+## 11. One-Line Answer
 
 I would use AWS CloudTrail to record and audit AWS API activity across accounts and Regions, identify the IAM identities behind resource changes, investigate security incidents, and support compliance requirements. For enterprise environments, I would centralize logs in a protected S3 bucket, enable required data events, and integrate CloudTrail with EventBridge, CloudWatch and GuardDuty for monitoring and security response.
