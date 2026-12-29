@@ -194,6 +194,262 @@ Maximum Capacity: 100
 
 ---
 
+### Solution – Option 3: AWS EC2 Image Builder + AWS Native Services
+
+Use **EC2 Image Builder** to automate Golden AMI creation, application installation, configuration and distribution across multiple AWS Regions.
+
+Use **Launch Templates + Auto Scaling Groups** to provision 100 EC2 instances in each Region.
+
+### Architecture
+
+```text
+                 AWS EC2 Image Builder
+                          |
+             Create 5 Golden AMI Pipelines
+                          |
+          +---------------+---------------+
+          |               |               |
+       AMI-01           AMI-02          AMI-03 ...
+      Apache            Nginx           Docker
+          |               |               |
+      Distribute      Distribute       Distribute
+      to Region 1     to Region 2      to Region 3
+          |               |               |
+      Launch           Launch           Launch
+      Template         Template         Template
+          |               |               |
+        ASG              ASG             ASG
+       100 EC2          100 EC2         100 EC2
+
+              Repeat for all 5 Regions
+                   Total: 500 EC2
+```
+
+### Step 1: Create IAM Roles for EC2 Image Builder
+
+Create the required IAM roles and permissions.
+
+**Image Builder service role:**
+- Allow EC2 Image Builder to create and manage image-building resources.
+- Attach the appropriate EC2 Image Builder managed policy, such as `EC2InstanceProfileForImageBuilder`.
+- Configure the trust relationship for the EC2 Image Builder service.
+
+**Image Builder instance profile:**
+- Create an instance profile for the temporary EC2 instance used during image creation.
+- Attach `AmazonSSMManagedInstanceCore` if Systems Manager connectivity is required.
+- Configure the appropriate instance profile in the Image Builder infrastructure configuration.
+
+Ensure the service role and build-instance profile are configured separately with the required permissions.
+
+### Step 2: Create Region-Specific Image Builder Components
+
+Navigate to:
+
+`EC2 Console → EC2 Image Builder → Components → Create component`
+
+Create five components with different application installation and configuration scripts.
+
+| Component | Region | Installation / Configuration |
+|---|---|---|
+| dev-app-01 | us-east-1 | Install Apache |
+| dev-app-02 | us-west-1 | Install Nginx |
+| dev-app-03 | us-west-2 | Install Docker |
+| dev-app-04 | eu-west-1 | Install Java |
+| dev-app-05 | ap-south-1 | Install Monitoring Agent |
+
+Example component build script for Apache:
+
+```yaml
+name: install-apache
+description: Install and enable Apache web server
+schemaVersion: 1.0
+
+phases:
+  - name: build
+    steps:
+      - name: InstallApache
+        action: ExecuteBash
+        inputs:
+          commands:
+            - dnf install -y httpd
+            - systemctl enable httpd
+            - echo "Apache installed by Image Builder" > /var/www/html/index.html
+
+  - name: validate
+    steps:
+      - name: VerifyApache
+        action: ExecuteBash
+        inputs:
+          commands:
+            - rpm -q httpd
+```
+
+Create corresponding components for Nginx, Docker, Java and the monitoring agent.
+
+*Note: Adjust installation commands according to the selected base operating system.*
+
+### Step 3: Create Five Image Recipes
+
+Navigate to:
+
+`EC2 Image Builder → Image recipes → Create image recipe`
+
+Create five separate recipes.
+
+Each recipe should contain:
+
+- Base operating system AMI.
+- Required application component.
+- Additional configuration components, if needed.
+- Appropriate recipe version.
+
+Example:
+
+| Image Recipe | Base AMI | Component |
+|---|---|---|
+| recipe-app-01 | RHEL / Amazon Linux | Apache |
+| recipe-app-02 | RHEL / Amazon Linux | Nginx |
+| recipe-app-03 | RHEL / Amazon Linux | Docker |
+| recipe-app-04 | RHEL / Amazon Linux | Java |
+| recipe-app-05 | RHEL / Amazon Linux | Monitoring Agent |
+
+### Step 4: Configure Image Builder Infrastructure and Distribution
+
+For each pipeline:
+
+**Infrastructure configuration**
+- Select the build instance type.
+- Configure the build VPC, subnet and security groups.
+- Associate the Image Builder instance profile.
+- Configure logging if required.
+
+**Distribution configuration**
+- Specify the target AWS Region.
+- Configure the AMI name and description.
+- Configure cross-Region AMI distribution where required.
+- Configure launch permissions and encryption settings, if applicable.
+
+Important: AMI IDs are Region-specific. If an AMI is built in one Region and distributed to another, Image Builder creates a regional copy with a different AMI ID.
+
+### Step 5: Create and Execute Five Image Builder Pipelines
+
+Navigate to:
+
+`EC2 Image Builder → Image pipelines → Create image pipeline`
+
+Create five pipelines and associate each with its respective:
+
+- Image recipe.
+- Infrastructure configuration.
+- Distribution configuration.
+
+Execute the pipelines.
+
+Image Builder automatically:
+
+1. Launches a temporary build EC2 instance.
+2. Applies the selected components.
+3. Installs the required application and configurations.
+4. Runs validation and image tests.
+5. Creates the Golden AMI.
+6. Distributes the AMI to the configured target Region.
+7. Terminates temporary build resources after completion.
+
+### Step 6: Create Region-Specific Launch Templates
+
+After the Golden AMIs are available, create five Launch Templates.
+
+| Region | Golden AMI | Launch Template |
+|---|---|---|
+| us-east-1 | AMI-Prod-01 | LT-App-01 |
+| us-west-1 | AMI-Prod-02 | LT-App-02 |
+| us-west-2 | AMI-Prod-03 | LT-App-03 |
+| eu-west-1 | AMI-Prod-04 | LT-App-04 |
+| ap-south-1 | AMI-Prod-05 | LT-App-05 |
+
+Configure each Launch Template with:
+
+- Correct regional AMI ID.
+- Instance type.
+- Security groups.
+- Key pair, if required.
+- IAM instance profile.
+- EBS volume configuration.
+- User Data, only for additional runtime configuration if required.
+
+### Step 7: Create Five Auto Scaling Groups
+
+Create one Auto Scaling Group per Region and associate it with the corresponding Launch Template.
+
+Configure each ASG:
+
+```text
+Desired Capacity: 100
+Minimum Capacity: 100
+Maximum Capacity: 100
+```
+
+Ensure the selected subnets and Availability Zones are appropriate for the workload.
+
+The ASG will launch 100 instances using the respective Golden AMI and maintain the desired capacity by replacing unhealthy instances.
+
+### Step 8: Automate Deployment Across All Five Regions
+
+Use AWS CloudFormation StackSets or Terraform to deploy the five regional Launch Templates and Auto Scaling Groups.
+
+Maintain a configuration mapping of:
+
+- Region.
+- Golden AMI ID.
+- Launch Template.
+- Instance type.
+- Desired instance count.
+- Subnet and security group details.
+
+This avoids manually creating 500 instances individually.
+
+### Step 9: Validate and Monitor
+
+Use AWS Systems Manager and CloudWatch to validate the deployment.
+
+**Validation:**
+- Confirm 100 EC2 instances in each Region.
+- Verify the correct AMI ID.
+- Check instance status and Systems Manager connectivity.
+- Verify the required application services.
+- Review Image Builder build and test logs.
+
+**Monitoring:**
+- CloudWatch EC2 metrics.
+- Auto Scaling Group health.
+- CloudWatch alarms.
+- SNS notifications for deployment failures.
+
+---
+
+### Important Interview Points
+
+1. EC2 Image Builder automates Golden AMI creation, testing, versioning and distribution.
+2. Image Builder components define application installation and configuration steps.
+3. Image recipes combine a base image with the required components.
+4. Image Builder pipelines automate the complete image creation workflow.
+5. AMI IDs are Region-specific; cross-Region distribution creates regional AMI copies.
+6. Launch Templates define the AMI and EC2 launch configuration.
+7. Auto Scaling Groups maintain the desired instance capacity and replace unhealthy instances.
+8. CloudFormation StackSets support multi-Region infrastructure deployment.
+9. Systems Manager helps manage and validate the deployed EC2 instances.
+10. For application configurations that must happen after launch, use SSM State Manager, Run Command or User Data as appropriate.
+
+### Real-Time Design Consideration
+
+**What if the application installation script changes?**
+
+Update the corresponding Image Builder component version, update the image recipe and execute the pipeline to create a new Golden AMI.
+
+After validating the new AMI, update the relevant regional Launch Template to a new version and roll out the new instances using an Auto Scaling Instance Refresh or another controlled replacement strategy.
+
+This provides a repeatable and version-controlled Golden AMI lifecycle without manually configuring hundreds of EC2 instances.
+
 # 2. Have You Worked With AWS Systems Manager? Explain Its Components and Real-Time Usage.
 
 ### Interview Question
