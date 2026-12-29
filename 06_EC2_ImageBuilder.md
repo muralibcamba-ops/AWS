@@ -269,7 +269,7 @@ The pipeline will create a new AMI using the updated component and recipe.
 
 **Important:** Keep the previous AMI version until the newly created AMI has been validated.
 
-## Key Interview Points
+## Key Points
 
 | Resource | Purpose |
 |---|---|
