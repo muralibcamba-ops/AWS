@@ -1,11 +1,3 @@
-# AWS VPC, VPN & Network Connectivity – Interview Quick Reference
-
-**Target role:** Experienced AWS Cloud SysAdmin / Cloud Engineer  
-**Purpose:** Quick interview revision | Scenario-based troubleshooting  
-**Section:** VPC, Site-to-Site VPN, Direct Connect, Transit Gateway, VPC Peering and Network Diagnostics
-
----
-
 ## 1. VPC Fundamentals
 
 ### Q1. What is an Amazon VPC?
