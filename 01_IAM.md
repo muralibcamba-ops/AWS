@@ -1,7 +1,3 @@
-# AWS IAM – Interview Questions and Real-Time Scenario-Based Answers
-
-## Part 1: Basic IAM Interview Questions
-
 ### 1. What is AWS IAM and why is it important?
 
 AWS IAM stands for **Identity and Access Management**. It is an AWS service used to securely manage users, groups, roles, and permissions.
