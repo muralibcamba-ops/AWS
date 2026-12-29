@@ -1,12 +1,6 @@
-# 02 – EC2 and Auto Scaling (ASG)
-
-> **Interview quick reference | AWS SysAdmin / Systems Engineer**
->
-> Focus: EC2 performance, CloudWatch monitoring, Auto Scaling Groups, scaling policies, high availability, and real-time troubleshooting.
-
 ## 1. EC2 Performance and High Network Traffic
 
-### Q10. EC2 instances are experiencing performance issues due to high network traffic. How would you troubleshoot and mitigate this?
+### Q1. EC2 instances are experiencing performance issues due to high network traffic. How would you troubleshoot and mitigate this?
 
 **Answer:**
 
@@ -34,7 +28,7 @@ If the instance is constrained by network performance, I would consider a larger
 
 ## 2. CloudWatch Monitoring and Automated Actions
 
-### Q11. How would you monitor EC2 performance and automate actions when metrics cross a threshold?
+### Q2. How would you monitor EC2 performance and automate actions when metrics cross a threshold?
 
 **Answer:**
 
@@ -58,7 +52,7 @@ I would use Amazon CloudWatch for monitoring, alarms, dashboards, notifications,
 
 ## 3. EC2 Auto Scaling – Core Concepts
 
-### Q21 / Q55. Application traffic suddenly increases or follows unpredictable patterns. How would you automatically adjust EC2 capacity?
+### Q3 / Q55. Application traffic suddenly increases or follows unpredictable patterns. How would you automatically adjust EC2 capacity?
 
 **Answer:**
 
@@ -120,7 +114,7 @@ The ASG maintains the required number of EC2 instances and adjusts capacity base
 
 ## 5. Real-Time ASG Scenarios and Answers
 
-### Q1. ASG is not launching new EC2 instances even though CPU utilization is high. What would you check?
+### Q4. ASG is not launching new EC2 instances even though CPU utilization is high. What would you check?
 
 **Answer:**
 
@@ -145,7 +139,7 @@ aws autoscaling describe-scaling-activities \
 
 **Likely causes:** Maximum capacity reached, alarm not breaching, invalid launch template, insufficient subnet IPs, EC2 quota, or unavailable instance capacity.
 
-### Q2. ASG launches instances, but they are terminated shortly afterward. How would you investigate?
+### Q5. ASG launches instances, but they are terminated shortly afterward. How would you investigate?
 
 **Answer:**
 
@@ -170,7 +164,7 @@ sudo ss -lntp
 
 **Important:** Increasing the health-check grace period may help when an application legitimately needs more startup time, but it does not fix a failed application or incorrect health-check configuration.
 
-### Q3. EC2 instances are healthy in EC2, but the ALB marks them unhealthy. What could be wrong?
+### Q6. EC2 instances are healthy in EC2, but the ALB marks them unhealthy. What could be wrong?
 
 **Answer:**
 
@@ -188,7 +182,7 @@ I would check:
 
 I would use the ALB target group's **Health status details** to identify the specific failure reason.
 
-### Q4. ASG keeps launching and terminating instances repeatedly. How would you stop this scaling loop?
+### Q7. ASG keeps launching and terminating instances repeatedly. How would you stop this scaling loop?
 
 **Answer:**
 
@@ -204,7 +198,7 @@ I would identify whether the loop is caused by scaling-policy oscillation or fai
 
 **Key point:** A longer warmup can reduce premature scaling decisions, but it should reflect the real application initialization time.
 
-### Q5. Traffic increases suddenly, but new EC2 instances take several minutes to become ready. How would you reduce scale-out delay?
+### Q8. Traffic increases suddenly, but new EC2 instances take several minutes to become ready. How would you reduce scale-out delay?
 
 **Answer:**
 
@@ -220,7 +214,7 @@ Possible improvements:
 
 A warm pool is particularly useful when instances have long initialization times and demand can increase faster than new instances can be prepared.
 
-### Q6. How would you deploy a new AMI or application version to all instances in an ASG without major downtime?
+### Q9. How would you deploy a new AMI or application version to all instances in an ASG without major downtime?
 
 **Answer:**
 
@@ -236,7 +230,7 @@ I would use a new Launch Template version and perform an **Instance Refresh**.
 
 **Important:** Instance Refresh replaces existing instances gradually according to its settings. Test the rollout and ensure sufficient spare capacity and subnet IP addresses.
 
-### Q7. One Availability Zone becomes unavailable. How does ASG maintain availability?
+### Q10. One Availability Zone becomes unavailable. How does ASG maintain availability?
 
 **Answer:**
 
@@ -251,7 +245,7 @@ I would also verify that the remaining AZs have enough subnet IP addresses, EC2 
 
 **Important:** Multi-AZ configuration improves resilience, but it does not guarantee sufficient failover capacity unless it is planned and tested.
 
-### Q8. ASG is scaling out, but the application is still overloaded. What would you investigate?
+### Q11. ASG is scaling out, but the application is still overloaded. What would you investigate?
 
 **Answer:**
 
@@ -266,7 +260,7 @@ I would verify that additional instances are actually improving the bottleneck.
 
 If the database is the bottleneck, adding more application instances may increase database load rather than improve performance. I would address the constrained downstream component as well.
 
-### Q9. How do you ensure that an ASG does not terminate an instance while an administrator is troubleshooting it?
+### Q12. How do you ensure that an ASG does not terminate an instance while an administrator is troubleshooting it?
 
 **Answer:**
 
@@ -278,7 +272,7 @@ I would put the instance into **Standby** state before performing maintenance.
 
 For a temporary protection against scale-in, I could also use **Instance Scale-In Protection**. However, scale-in protection does not prevent replacement due to all health-related or other termination events.
 
-### Q10. An application stores session data or uploaded files on the EC2 instance. Is it safe to use ASG?
+### Q13. An application stores session data or uploaded files on the EC2 instance. Is it safe to use ASG?
 
 **Answer:**
 
@@ -295,7 +289,7 @@ I would keep EC2 instances as stateless and replaceable as possible.
 
 **Key point:** Do not depend on the local root volume or instance store for data that must survive instance replacement.
 
-### Q11. How would you prevent an ASG from terminating an instance before it completes a critical shutdown task?
+### Q14. How would you prevent an ASG from terminating an instance before it completes a critical shutdown task?
 
 **Answer:**
 
@@ -312,7 +306,7 @@ The lifecycle hook places the instance in a wait state while the action runs. I 
 
 **Important:** A lifecycle hook provides time for custom actions; it does not guarantee that an instance can never be interrupted or terminated.
 
-### Q12. How would you handle long-running background jobs when ASG scales in?
+### Q15. How would you handle long-running background jobs when ASG scales in?
 
 **Answer:**
 
@@ -326,7 +320,7 @@ I would avoid terminating an instance while it is processing work.
 
 For workloads that cannot safely stop within the termination window, I would redesign the job processing or use a separate worker scaling strategy.
 
-### Q13. What is the difference between EC2 health checks and ELB health checks in an ASG?
+### Q16. What is the difference between EC2 health checks and ELB health checks in an ASG?
 
 | Health check type | What it checks |
 |---|---|
@@ -339,7 +333,7 @@ EC2 health checks may show an instance as healthy even when its application is u
 
 I would configure the health-check grace period to allow enough time for application initialization and verify that the health-check endpoint accurately represents application readiness.
 
-### Q14. How do you make sure an ASG does not scale in too aggressively during a short traffic reduction?
+### Q17. How do you make sure an ASG does not scale in too aggressively during a short traffic reduction?
 
 **Answer:**
 
@@ -353,7 +347,7 @@ I would review the scaling policy and its timing behavior.
 
 The objective is to avoid reacting to short-lived metric fluctuations while still reducing unnecessary capacity when demand genuinely decreases.
 
-### Q15. What happens if the ASG reaches its maximum capacity?
+### Q18. What happens if the ASG reaches its maximum capacity?
 
 **Answer:**
 
@@ -367,7 +361,7 @@ I would:
 4. Increase the ASG maximum only after capacity and cost-impact review.
 5. Consider application optimization, caching, queueing, or a larger instance type if horizontal scaling is not sufficient.
 
-### Q16. How would you scale an application based on request volume rather than CPU?
+### Q19. How would you scale an application based on request volume rather than CPU?
 
 **Answer:**
 
@@ -375,7 +369,7 @@ I would use an application-relevant metric, such as **ALB RequestCountPerTarget*
 
 This is useful when request volume is a better indicator of workload than CPU utilization. I would select a target based on load testing and application performance, then monitor latency, errors, and downstream capacity to validate the policy.
 
-### Q17. How do you run a scheduled workload that needs more EC2 instances only during business hours?
+### Q20. How do you run a scheduled workload that needs more EC2 instances only during business hours?
 
 **Answer:**
 
@@ -390,7 +384,7 @@ For example:
 
 I would use the appropriate time zone and test the schedule, especially around daylight-saving changes where relevant.
 
-### Q18. How do you use Spot Instances in an ASG while maintaining application availability?
+### Q21. How do you use Spot Instances in an ASG while maintaining application availability?
 
 **Answer:**
 
@@ -404,7 +398,7 @@ I would use a **Mixed Instances Policy** with a combination of On-Demand and Spo
 
 Spot capacity should be used only where the workload can tolerate interruption.
 
-### Q19. What is a lifecycle hook, and when would you use it?
+### Q22. What is a lifecycle hook, and when would you use it?
 
 **Answer:**
 
@@ -425,7 +419,7 @@ A lifecycle hook pauses an ASG instance during a launch or termination transitio
 
 Lifecycle hooks can integrate with EventBridge, SNS, SQS, or Lambda-based workflows. I would configure heartbeat timeouts and default results carefully.
 
-### Q20. What is the difference between a Launch Template and an Auto Scaling Group?
+### Q23. What is the difference between a Launch Template and an Auto Scaling Group?
 
 | Component | Responsibility |
 |---|---|
@@ -434,7 +428,7 @@ Lifecycle hooks can integrate with EventBridge, SNS, SQS, or Lambda-based workfl
 
 **Answer:** The Launch Template defines the instance configuration; the ASG manages the fleet and its capacity.
 
-### Q21. An ASG instance is unhealthy, but you need to investigate it before replacement. What would you do?
+### Q24. An ASG instance is unhealthy, but you need to investigate it before replacement. What would you do?
 
 **Answer:**
 
@@ -444,7 +438,7 @@ I would then inspect system logs, application logs, status checks, and configura
 
 After fixing the issue, I would return the instance to service or replace it with a corrected image. I would avoid suspending ASG processes unless there is a specific operational reason and a controlled recovery plan.
 
-### Q22. How do you troubleshoot an ASG that reports insufficient capacity or launch failures in one AZ?
+### Q25. How do you troubleshoot an ASG that reports insufficient capacity or launch failures in one AZ?
 
 **Answer:**
 
@@ -459,7 +453,7 @@ I would check:
 
 I would consider enabling additional suitable instance types and Availability Zones, using a Mixed Instances Policy where appropriate, and ensuring that the application can run on the selected alternatives.
 
-### Q23. What is the difference between instance warmup, health-check grace period, and cooldown?
+### Q26. What is the difference between instance warmup, health-check grace period, and cooldown?
 
 | Setting | Purpose |
 |---|---|
@@ -471,7 +465,7 @@ I would consider enabling additional suitable instance types and Availability Zo
 
 These settings solve different problems. I would not use them interchangeably. For target tracking and step scaling, I would configure the default instance warmup appropriately and use the health-check grace period based on actual application startup time.
 
-### Q24. How would you replace old or potentially compromised instances across an ASG?
+### Q27. How would you replace old or potentially compromised instances across an ASG?
 
 **Answer:**
 
@@ -479,7 +473,7 @@ I would create a new hardened AMI and update the Launch Template to a new versio
 
 I would validate the new AMI, security controls, application health, and monitoring before rollout. For a security incident, I would also follow the incident-response process, rotate affected credentials, review logs, and preserve evidence where required.
 
-### Q25. What happens if someone manually terminates an EC2 instance that belongs to an ASG?
+### Q28. What happens if someone manually terminates an EC2 instance that belongs to an ASG?
 
 **Answer:**
 
@@ -493,7 +487,7 @@ I would check Activity history to confirm the replacement and verify that the ne
 
 ## 6. Windows Workloads on AWS
 
-### Q15. A legacy application requires Windows Server. How would you run it on AWS?
+### Q29. A legacy application requires Windows Server. How would you run it on AWS?
 
 **Answer:**
 
