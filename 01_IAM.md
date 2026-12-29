@@ -855,7 +855,7 @@ Before attending an AWS IAM interview, make sure you can confidently explain:
 - [ ] CloudTrail auditing.
 - [ ] IAM Access Analyzer.
 - [ ] IAM roles for EC2 and Lambda.
-- [ ] Tag-based access control.
+- [ ] Tag-based access control. https://www.youtube.com/watch?v=vxvgpDZOuYw&list=PLR5Btp19bh0-V25GejKMxhA9FAGwHq7pw
 - [ ] Secrets Manager integration.
 - [ ] Handling compromised access keys.
 - [ ] IAM privilege escalation prevention.
