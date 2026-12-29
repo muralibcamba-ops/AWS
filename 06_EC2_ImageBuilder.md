@@ -283,8 +283,8 @@ The pipeline will create a new AMI using the updated component and recipe.
 
 **Important:** Image Builder automates the creation, testing and distribution of customized AMIs. It helps maintain consistent, versioned and repeatable golden images.
 
-#######################################################################################################################################################
-## AWS Interview Scenario: Automated Golden AMI Creation and Multi-Region EC2 Deployment
+###################################################################
+## Scenario: Automated Golden AMI Creation and Multi-Region EC2 Deployment
 
 Your organization needs to deploy **500 EC2 instances across five AWS Regions**, with 100 instances in each Region. Each Region requires a customized Golden AMI containing specific OS patches, security configurations, application packages, and monitoring agents.
 
@@ -300,9 +300,9 @@ How would you design an **end-to-end automated solution using AWS-native service
 
 Explain the architecture, AWS services involved, implementation steps, security considerations, and how you would ensure zero or minimal downtime during deployment.
 
-# AWS Scenario: Automated Golden AMI Creation, Multi-Region Distribution, and Mass EC2 Deployment
+# Scenario: Automated Golden AMI Creation, Multi-Region Distribution, and Mass EC2 Deployment
 
-## 1. Interview Scenario
+## 1. Scenario
 
 **Requirement:**
 
@@ -758,7 +758,7 @@ If the new AMI causes issues:
 
 ---
 
-## 15. Short Interview Answer
+## 15. Short Answer
 
 **Question: How would you deploy 500 EC2 instances across five AWS Regions using customized Golden AMIs?**
 
@@ -805,9 +805,9 @@ This approach provides centralized automation, consistency, security, scalabilit
 
 `Image Builder → Components → Recipe → Pipeline → Validate → Approve → Distribute AMI → Launch Template → ASG → 500 EC2 Instances`
 
-#################################################################################################################################
+###########################################################
 
-# AWS EC2, Golden AMI, Image Builder & Automation – Scenario-Based Interview Questions
+# AWS EC2, Golden AMI, Image Builder & Automation – Scenario-Based Question
 
 ## 1. Automated Monthly Golden AMI Patching
 
