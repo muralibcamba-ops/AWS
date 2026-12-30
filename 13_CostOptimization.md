@@ -590,6 +590,49 @@ For automation, I would deploy the script through AWS Lambda and use EventBridge
 
 Finally, I would activate cost allocation tags, integrate Cost Explorer and AWS Budgets, and use AWS Config to continuously monitor tagging compliance.
 
+## Scenario: Centralized AWS Governance & Cost Optimization Across 100 AWS Accounts
+
+**Question:**
+
+Your organization has 100 AWS accounts across multiple projects and environments. Management wants centralized governance, mandatory tagging, security restrictions, and account-wise cost reporting. How would you implement this?
+
+### Interview-Ready Answer
+
+I would use **AWS Organizations** as the central management platform.
+
+**Implementation Steps:**
+
+1. **Create AWS Organization:** Create an organization with All Features enabled.
+
+2. **Create Organizational Units (OUs):** Organize AWS accounts based on projects and environments, such as Production, Development, Testing, Security, and Shared Services.
+
+3. **Onboard Existing Accounts:** Invite existing AWS accounts into the organization and move them into their respective OUs.
+
+4. **Configure SCPs:** Apply Service Control Policies to restrict unauthorized activities, such as disabling CloudTrail, using unapproved AWS Regions, and deleting critical production resources.
+
+5. **Configure IAM Identity Center (SSO):** Implement centralized user authentication and role-based access across all member accounts.
+
+6. **Implement Tag Policies:** Define standardized resource tags such as Project, Environment, Owner, CostCenter, and ManagedBy.
+
+7. **Enforce Resource Tagging:** Use Terraform default tags, CloudFormation, and AWS Config to apply and monitor tagging compliance.
+
+8. **Enable Consolidated Billing:** Use AWS Organizations consolidated billing to view all member-account spending centrally from the Management Account.
+
+9. **Activate Cost Allocation Tags:** Activate resource-level cost allocation tags and AWS account tags for project-wise and account-wise cost tracking.
+
+10. **Configure Cost Monitoring:** Use AWS Cost Explorer, Cost Categories, AWS Budgets, and Cost Anomaly Detection to monitor spending and identify unexpected cost increases.
+
+11. **Implement Cost Optimization:** Review resource utilization and implement rightsizing, automated scheduling, and Savings Plans where appropriate.
+
+### Expected Outcome
+
+- Centralized management of all AWS accounts.
+- Consistent security policies and governance.
+- Standardized resource tagging and ownership.
+- Account-wise and project-wise cost visibility.
+- Reduced unnecessary AWS spending.
+- Improved security, compliance, and operational efficiency.
+
 **Key services to remember:**
 
 `Resource Explorer → Boto3 → Lambda → EventBridge → AWS Config → Cost Explorer → AWS Budgets`
