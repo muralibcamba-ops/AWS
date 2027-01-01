@@ -288,6 +288,32 @@ Use supported AWS APIs, EventBridge, infrastructure as code and approved integra
 
 **Q20. How do you demonstrate production readiness?**  Pilot OU, documented IAM/control design, enrollment tests, log validation, alerting, rollback, cost review and operational ownership.
 
+### Real-world questions and model answers
+
+**1. A developer has `AdministratorAccess` but must not use the default VPC. How do you enforce this?**  Apply an OU-scoped SCP denying default VPC/subnet creation, inventory existing default VPCs, and use supported VPC/subnet-specific permissions to restrict launches to approved custom VPCs. Test EC2, Auto Scaling, load balancers and other relevant services. An SCP does not automatically detect whether any arbitrary VPC is the default.
+
+**2. A developer creates a security group allowing SSH from anywhere. What would you do?**  Detect exposure using AWS Config or Security Hub, notify the owner, and remediate through an approved workflow. For preventive enforcement, assess service-specific policy conditions and infrastructure-as-code checks. Include IPv6 (`::/0`) as well as IPv4.
+
+**3. A production EC2 instance is launched without mandatory tags. Can tag policies alone stop it?**  Not universally. Tag policies standardize supported tag values/case; use IAM/SCP tag-on-create conditions where supported and detective checks for gaps.
+
+**4. A developer with administrator permissions tries to stop CloudTrail. Will an SCP work?**  A targeted SCP explicit Deny can block a covered member-account principal despite IAM `AdministratorAccess`. Validate service-linked roles, the management account and Control Tower-managed trails separately.
+
+**5. How would you enforce encrypted EBS volumes across 50 accounts?**  Enable encryption defaults per governed Region, protect settings against disabling, check KMS permissions, and detect existing unencrypted volumes. Use a controlled remediation plan rather than blindly changing production disks.
+
+**6. A team wants to deploy only in `ap-south-1`. How do you restrict other Regions?**  Use an approved Region restriction control/SCP on the OU, test global-service exceptions and verify data-residency requirements separately. Monitor denied actions after rollout.
+
+**7. How do you prevent privilege escalation through `iam:PassRole`?**  Limit which roles developers may pass and to which services, use least-privilege permission sets and permissions boundaries, and test deployment pipelines. Do not apply a blanket deny without reviewing legitimate service workflows.
+
+**8. AWS Config reports a publicly accessible RDS database. Does Control Tower fix it automatically?**  No. Confirm exposure, owner and dependencies, then modify RDS/network settings through approved remediation. Recheck compliance afterward.
+
+**9. How would you onboard 100 existing AWS accounts safely?**  Inventory current OUs, IAM roles, AWS Config and CloudTrail resources; register eligible OUs or enroll accounts into governed OUs in stages; verify baselines, controls, identity and log delivery. Accounts already in the same AWS Organization generally should not leave and rejoin solely for enrollment.
+
+**10. A Control Tower-managed resource was manually modified. What is your response?**  Identify drift, assess impact, use supported Control Tower repair/update procedures, validate baseline health, and prevent recurrence through change controls.
+
+**11. What is the difference between preventive and detective guardrails?**  Preventive blocks an action; detective reports a violation. Proactive controls check supported CloudFormation resources before provisioning. Automated remediation is an additional workflow.
+
+**12. Why use multiple accounts rather than one account with many VPCs?**  Accounts establish stronger IAM, governance, billing, quota and administrative boundaries; VPCs mainly provide network segmentation.
+
 ## 12. Scenario drills (practice explaining aloud)
 
 ### Scenario A: A developer tries to disable CloudTrail
