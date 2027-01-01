@@ -1,9 +1,9 @@
 # AWS Control Tower, Organizations, SCP, IAM & Guardrails
-## Cloud IaaS Interview Quick-Prep and Implementation Guide
+## Cloud IaaS Quick-Prep and Implementation Guide
 
-> **Purpose:** Consolidated study notes for Cloud Engineer / AWS IaaS interviews. Retains the original landing-zone, governance, account factory, IAM, SCP and migration concepts while correcting older terminology and procedures. **Review date:** January 2027. Verify control availability and prerequisites before production use.
+> **Purpose:** Consolidated study notes for Cloud Engineer / AWS IaaS s. Retains the original landing-zone, governance, account factory, IAM, SCP and migration concepts while correcting older terminology and procedures. **Review date:** January 2027. Verify control availability and prerequisites before production use.
 
-## 1. 60-second interview answer
+## 1. 60-second  answer
 
 **AWS Control Tower** is an AWS-managed service that helps establish and govern a **multi-account landing zone** using AWS Organizations, IAM Identity Center, account baselines and governance controls. It standardizes account provisioning through **Account Factory**, separates security functions into **Log Archive** and **Audit** accounts, and provides visibility into governance and drift. It is **not** a replacement for IAM permissions, workload security, network design or compliance assessment.
 
@@ -50,7 +50,7 @@ flowchart TB
   A -. audit access .-> D
 ```
 
-| Component | Purpose | Interview distinction |
+| Component | Purpose |  distinction |
 |---|---|---|
 | **Management account** | Owns AWS Organizations and Control Tower administration | Keep business workloads out; SCPs do not restrict management-account principals |
 | **AWS Organizations** | Account hierarchy, OUs, organization policies and consolidated billing | Underlying account/policy service, not a complete landing zone |
@@ -73,7 +73,7 @@ flowchart TB
 - Apply least privilege, MFA, privileged-access reviews and joiner/mover/leaver controls.
 - IAM identity policies grant/deny permissions to users and roles; resource policies govern access to supported resources. IAM is **not** the same as an SCP.
 
-**Interview example:** A developer can be assigned `DeveloperAccess` in a dev account and `ReadOnly` in production through Identity Center permission sets, subject to IAM and organization policy evaluation.
+** example:** A developer can be assigned `DeveloperAccess` in a dev account and `ReadOnly` in production through Identity Center permission sets, subject to IAM and organization policy evaluation.
 
 ## 4. Controls / guardrails
 
@@ -113,7 +113,7 @@ flowchart TB
 
 **SCP requirements:** AWS Organizations must have **all features** enabled, and the SCP policy type must be enabled. SCPs can attach at organization root, OU or member-account level. Test policies on a pilot OU before broad rollout.
 
-## 6. SCP vs IAM: the interview comparison
+## 6. SCP vs IAM: the  comparison
 
 | Topic | Service Control Policy (SCP) | IAM policy |
 |---|---|---|
@@ -232,7 +232,7 @@ flowchart TB
 
 Use supported AWS APIs, EventBridge, infrastructure as code and approved integrations. Avoid editing Control Tower-managed resources manually; uncoordinated edits can cause drift.
 
-## 11. Interview Q&A: short answers
+## 11.  Q&A: short answers
 
 **Q1. AWS Control Tower vs AWS Organizations?**  Organizations manages account hierarchy, policies and billing; Control Tower orchestrates landing-zone setup, account governance, baselines, controls and Account Factory.
 
