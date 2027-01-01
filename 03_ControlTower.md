@@ -91,15 +91,28 @@ flowchart TB
 
 | Goal | Example control/design | Caveat |
 |---|---|---|
-| Root account protection | MFA/root access governance and relevant checks | Not every root-MFA objective is implemented by a single SCP |
-| Prevent public S3 access | S3 Block Public Access, applicable preventive/detective controls | Check bucket and account settings |
-| Avoid open RDP | Detect security groups allowing `0.0.0.0/0:3389` | Detection alone does not close the port |
-| **Deny Default VPC Usage** | Use AWS Organizations SCPs to deny `ec2:CreateDefaultVpc` and `ec2:CreateDefaultSubnet`. Restrict IAM users, administrators, and developers to approved custom VPCs for resource deployment. | SCPs prevent default VPC recreation but do not automatically block existing default VPC usage. Enforce approved VPC IDs through additional IAM/SCP conditions and monitoring. |
-| Preserve CloudTrail / Config | Baseline protections and appropriate deny policies | Review existing trails and duplicate charges |
-| Protect monitoring | Restrict tampering with CloudWatch, Config, CloudTrail and GuardDuty where applicable | Test role and service exceptions |
-| Require EBS encryption | EBS defaults plus appropriate controls | Service coverage and deployment path matter |
-| Restrict Regions | Region-deny control or tested SCP | Global-service exceptions and data residency details matter |
-| Drift | Monitor Control Tower-managed baselines | Repair drift through supported workflows, not ad hoc edits |
+| Root account protection | Require MFA, minimize root use, monitor root activity, and use relevant controls. | A single SCP does not solve every root-security requirement; SCPs do not restrict the management account. |
+| Prevent public S3 access | Enable S3 Block Public Access and applicable preventive/detective controls. | Check account- and bucket-level settings, policies, and documented exceptions. |
+| Avoid open RDP/SSH | Detect or prevent security-group rules exposing TCP `3389` or `22` to `0.0.0.0/0` and `::/0`. | Detection alone does not close ports; legitimate exceptions need approval. |
+| **Deny Default VPC Usage** | Deny `ec2:CreateDefaultVpc` and `ec2:CreateDefaultSubnet` with an SCP; restrict deployments to approved custom VPCs. | This does not automatically block use of existing default VPCs; use supported VPC/subnet-specific authorization, inventory and monitoring. |
+| Preserve CloudTrail / AWS Config | Protect logging baselines with relevant controls and deny tampering with audit services. | Existing trails can cause duplication or cost; check service-role exceptions. |
+| Protect monitoring and security tooling | Restrict unauthorized disabling or modification of CloudWatch, GuardDuty, Security Hub, Config and CloudTrail. | Use supported actions and exceptions; test service integrations. |
+| Require EBS encryption | Enable EBS encryption by default and applicable detective/proactive controls. | Check regional settings, KMS key access and deployment paths. |
+| Restrict AWS Regions | Apply tested Region-deny controls or SCPs at the appropriate OU. | Global services, required operations and data-residency exceptions need analysis. |
+| Drift | Monitor Control Tower-managed baselines and repair through supported workflows. | Do not manually overwrite managed resources without assessing impact. |
+| **Deny public EC2 AMIs and snapshots** | Restrict public sharing of AMIs/snapshots using relevant EC2 controls and monitor sharing permissions. | Sharing mechanisms differ for AMIs, EBS snapshots and encrypted resources. |
+| **Enforce mandatory resource tags** | Use AWS Organizations tag policies for standardization, plus supported IAM/SCP conditions for tag-on-create enforcement. | Tag policies alone do not guarantee that every resource has a required tag; support varies by service/action. |
+| **Prevent disabling EBS encryption defaults** | Deny `ec2:DisableEbsEncryptionByDefault` in governed member accounts. | Existing unencrypted volumes require separate detection/remediation; KMS policies still matter. |
+| **Prevent IAM privilege escalation** | Use least-privilege permission sets, permissions boundaries and targeted restrictions on risky IAM operations such as role/policy changes and `iam:PassRole`. | Broad denies can break deployment automation and AWS services; do not treat an SCP as a complete IAM design. |
+| **Restrict unapproved instance types** | Use applicable `ec2:InstanceType` conditions or deployment policies to limit expensive/unsupported EC2 types. | Conditions apply only to supported API/resource contexts; consider Auto Scaling and launch templates. |
+| **Require IMDSv2 on EC2** | Apply supported preventive policy conditions and AWS Config checks for instance metadata settings. | Check launch templates, AMIs, application compatibility and exceptions before rollout. |
+| **Prevent internet-facing databases** | Detect RDS public accessibility and enforce private subnet/network design where supported. | RDS-specific controls and subnet/security-group rules are separate; a Config finding is not prevention. |
+| **Protect backups from deletion** | Separate backup administration, apply AWS Backup policies and vault protections where appropriate, and restrict unauthorized deletion. | Backup policies do not by themselves guarantee recovery; test restore, retention and cross-account access. |
+| **Control cross-account access** | Monitor IAM role trust policies and resource policies; restrict unintended external principals with applicable IAM, SCP/RCP and security controls. | Legitimate third-party access and AWS service principals require documented exceptions. |
+| **Prevent public network exposure** | Apply VPC Block Public Access where appropriate, review internet gateways/routes, and detect public IP exposure. | A VPC-wide restriction can disrupt internet-facing workloads; test per account and Region. |
+| **Standardize account provisioning** | Use Control Tower Account Factory and approved OUs, IAM Identity Center assignments and baseline checks. | Account Factory does not automatically deploy every workload network, budget or security integration. |
+| **Control account departures** | Restrict unauthorized `organizations:LeaveOrganization` and account lifecycle operations where applicable. | Validate management-account and delegated-admin limitations; retain a documented break-glass process. |
+| **Automate noncompliance response** | Route Config/Security Hub findings through EventBridge to approved Lambda or Systems Manager Automation remediation. | Detective controls do not remediate by themselves; ensure idempotency, approvals and rollback. |
 
 ## 5. AWS Organizations fundamentals
 
