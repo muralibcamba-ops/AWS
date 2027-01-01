@@ -94,6 +94,7 @@ flowchart TB
 | Root account protection | MFA/root access governance and relevant checks | Not every root-MFA objective is implemented by a single SCP |
 | Prevent public S3 access | S3 Block Public Access, applicable preventive/detective controls | Check bucket and account settings |
 | Avoid open RDP | Detect security groups allowing `0.0.0.0/0:3389` | Detection alone does not close the port |
+| **Deny Default VPC Usage** | Use AWS Organizations SCPs to deny `ec2:CreateDefaultVpc` and `ec2:CreateDefaultSubnet`. Restrict IAM users, administrators, and developers to approved custom VPCs for resource deployment. | SCPs prevent default VPC recreation but do not automatically block existing default VPC usage. Enforce approved VPC IDs through additional IAM/SCP conditions and monitoring. |
 | Preserve CloudTrail / Config | Baseline protections and appropriate deny policies | Review existing trails and duplicate charges |
 | Protect monitoring | Restrict tampering with CloudWatch, Config, CloudTrail and GuardDuty where applicable | Test role and service exceptions |
 | Require EBS encryption | EBS defaults plus appropriate controls | Service coverage and deployment path matter |
